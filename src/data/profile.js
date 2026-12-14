@@ -35,7 +35,7 @@ export const PROFILE = {
   ],
   heroImage: '/assets/hero-ai-head.png',
   stats: [
-    { label: 'Years Experience', value: 5+, suffix: '+' },
+    { label: 'Years Experience', value: 5, suffix: '+' },
     { label: 'Models & Dashboards', value: 28, suffix: '+' },
     { label: 'Core Technologies', value: 14, suffix: '' },
     { label: 'Academic Rank', value: 1, prefix: '#', suffix: ' Cohort' }
