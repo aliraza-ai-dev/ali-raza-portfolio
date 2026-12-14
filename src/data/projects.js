@@ -164,7 +164,7 @@ export const PROJECTS = [
     title: 'Healthcare ICU Capacity, LOS & Readmission Workbench',
     summary: 'Hospital critical-care analytics combining encounter severity, lab risk, rolling ICU hours, Z-scores, and surge scenarios.',
     metrics: [
-      { label: 'Encounters', value: '45 + Daily Log' },
+      { label: 'Encounters', value: '5+5 + Daily Log' },
       { label: 'Stats', value: 'Z-Score + 7d Roll' },
       { label: 'Scenarios', value: '3 Surge Modes' }
     ],

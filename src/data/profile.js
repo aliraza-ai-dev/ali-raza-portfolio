@@ -35,7 +35,7 @@ export const PROFILE = {
   ],
   heroImage: '/assets/hero-ai-head.png',
   stats: [
-    { label: 'Years Experience', value: 4, suffix: '+' },
+    { label: 'Years Experience', value: 5+, suffix: '+' },
     { label: 'Models & Dashboards', value: 28, suffix: '+' },
     { label: 'Core Technologies', value: 14, suffix: '' },
     { label: 'Academic Rank', value: 1, prefix: '#', suffix: ' Cohort' }
@@ -73,23 +73,23 @@ export const PROFILE = {
   socials: [
     {
       label: 'GitHub',
-      href: 'https://github.com/aliraza-ai',
-      handle: '@aliraza-ai'
+      href: 'https://github.com/aliraza-ai-dev',
+      handle: '@aliraza-ai-dev'
     },
     {
       label: 'LinkedIn',
-      href: 'https://linkedin.com/in/aliraza-ai',
-      handle: 'in/aliraza-ai'
+      href: 'https://www.linkedin.com/in/aliraza-ai-dev',
+      handle: 'in/aliraza-ai-dev'
     },
     {
       label: 'Kaggle',
-      href: 'https://kaggle.com/aliraza',
-      handle: 'kaggle.com/aliraza'
+      href: 'https://www.kaggle.com/alirazaaiml',
+      handle: 'kaggle.com/alirazaaiml'
     },
     {
       label: 'Email',
-      href: 'mailto:hello@aliraza.dev',
-      handle: 'hello@aliraza.dev'
+      href: 'mailto:alirazaaimlengineer@gmail.com',
+      handle: 'alirazaaimlengineer@gmail.com'
     }
   ],
   contact: {
