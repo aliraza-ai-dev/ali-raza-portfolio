@@ -1,0 +1,377 @@
+const imgList = (folder, count = 1) =>
+  Array.from({ length: count }, (_, idx) =>
+    idx === 0 ? `/projects/${folder}/result-main.png` : `/projects/${folder}/result-${idx + 1}.png`
+  );
+
+export const PROJECTS = [
+  {
+    slug: 'well-production-opex',
+    folder: 'well-production-opex',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'line',
+    previewImage: '/projects/well-production-opex/result-main.png',
+    gallery: imgList('well-production-opex', 6),
+    title: 'Oil & Gas Well Production & Decline Workbench',
+    summary: 'Multi-source upstream production analytics auditing well logs, downtime, and decline behavior with interactive Streamlit views.',
+    metrics: [
+      { label: 'Data Sources', value: 'CSV + SQLite + JSON' },
+      { label: 'App Tab', value: 'Overview + Visuals' },
+      { label: 'Framework', value: 'Streamlit' }
+    ],
+    tags: ['Python', 'Pandas', 'SQLite', 'Streamlit', 'Matplotlib'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Upstream field engineers and analysts need clean well-level production trends, downtime visibility, and quality checks across fragmented operational exports.',
+    solution: 'A multi-source Streamlit workbench that audits and merges well data, engineers production and decline metrics, and provides interactive filtering and diagnostics.',
+    processSteps: [
+      'Load CSV well master, SQLite production logs, and JSON scenarios; audit duplicates and invalid values.',
+      'Impute missing/anomalous fields and compute rolling trends, Z-scores, and scenario impacts.',
+      'Inspect visual charts, summary tables, audit JSON, and source modules.'
+    ],
+    data: 'Structured well master attributes, time-series production/downtime records, and operational scenario parameters.',
+    approach: 'Built modular preparation, metrics, and visualization modules with data auditing, imputation, trend aggregation, and an Overview tab covering Problem, Solution, and Process.',
+    results: 'Delivered an interactive Streamlit workbench with KPIs, diagnostic charts, summary tables, audit JSON, and source code inspection.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['duplicates', 'missing_values', 'range_bounds'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/prep.py', 'src/metrics.py', 'src/charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8501',
+    localUrl: 'https://wellopex.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ml/data-analyst-portfolio/tree/main/proj01-oil-gas-well-workbench',
+      demo: 'https://wellopex.streamlit.app/'
+    }
+  },
+  {
+    slug: 'fuel-terminal-sla',
+    folder: 'fuel-terminal-sla',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'bars',
+    previewImage: '/projects/fuel-terminal-sla/result-main.png',
+    gallery: imgList('fuel-terminal-sla', 6),
+    title: 'Terminal Throughput, Berthing & Demurrage Workbench',
+    summary: 'Port and tank terminal analytics tracking vessel turnaround, throughput bottlenecks, and demurrage exposure.',
+    metrics: [
+      { label: 'Domain', value: 'Terminal Ops' },
+      { label: 'Audit Layer', value: 'Automated' },
+      { label: 'Interface', value: 'Streamlit' }
+    ],
+    tags: ['Python', 'Pandas', 'SQLite', 'Streamlit', 'Seaborn'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Berth congestion and turnaround delays erode terminal margins and trigger avoidable demurrage charges if not flagged early.',
+    solution: 'An interactive terminal analytics workbench tracking berth occupancy, turnaround duration, SLA compliance, and scenario demurrage costs.',
+    processSteps: [
+      'Ingest terminal master data, berth/throughput logs, and scenario rules; audit anomalies.',
+      'Compute turnaround durations, SLA flags, rolling bottlenecks, and scenario cost exposure.',
+      'Review visual analytics, terminal/scenario tables, audit JSON, and source code.'
+    ],
+    data: 'Terminal asset metadata, berth/throughput logs, and cost scenario configurations.',
+    approach: 'Standardized timestamps and numeric fields, engineered turnaround and utilization metrics, and surfaced high-delay assets in interactive tables and charts.',
+    results: 'Enabled fast filtering across terminals and scenarios with transparent data-quality audit reporting.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['sla_breaches', 'negative_volumes', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/prep.py', 'src/metrics.py', 'src/charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8502',
+    localUrl: 'https://terminal-throughput.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ml/data-analyst-portfolio/tree/main/proj02-terminal-throughput-workbench',
+      demo: 'https://terminal-throughput.streamlit.app/'
+    }
+  },
+  {
+    slug: 'credit-risk-workbench',
+    folder: 'credit-risk-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: false,
+    chartType: 'area',
+    previewImage: '/projects/credit-risk-workbench/result-main.png',
+    gallery: imgList('credit-risk-workbench', 6),
+    title: 'Financial Credit Risk, PD & Exposure Workbench',
+    summary: 'Portfolio credit risk analysis evaluating delinquency, exposure at default (EAD), and stress-tested loss across segments.',
+    metrics: [
+      { label: 'Focus', value: 'Credit & Stress' },
+      { label: 'Pipeline', value: 'Modular src/' },
+      { label: 'Tests', value: 'Pytest Ready' }
+    ],
+    tags: ['Python', 'Pandas', 'Risk Analytics', 'Streamlit', 'SQL'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Lending portfolios face shifting default risk across borrower segments and macro stress regimes that aggregate averages obscure.',
+    solution: 'A credit risk and stress-testing workbench measuring exposure, delinquency/risk indicators, Z-scores, and scenario loss exposure.',
+    processSteps: [
+      'Load borrower/loan records, repayment logs, and stress shocks; audit missing and out-of-range values.',
+      'Engineer exposure, risk ratios, rolling trends, and stressed loss scenarios.',
+      'Explore charts, segment/watchlist tables, audit output, and source code.'
+    ],
+    data: 'Borrower/loan attributes, repayment/delinquency snapshots, and stress shock parameters.',
+    approach: 'Audited missing/anomalous records, computed risk ratios and stress exposures, and built segmented charts and borrower risk watchlists.',
+    results: 'Provided clear segment comparisons and scenario stress metrics inside a structured multi-tab Streamlit app.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['missing_exposure', 'invalid_rates', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/prep.py', 'src/metrics.py', 'src/charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8503',
+    localUrl: 'https://credit-risk-stress.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/credit-risk-stress-workbench',
+      demo: 'https://credit-risk-stress.streamlit.app/'
+    }
+  },
+  {
+    slug: 'inventory-risk-workbench',
+    folder: 'inventory-risk-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: false,
+    chartType: 'bars',
+    previewImage: '/projects/inventory-risk-workbench/result-main.png',
+    gallery: imgList('inventory-risk-workbench', 6),
+    title: 'Supply Chain Inventory, Lead-Time & Stockout Workbench',
+    summary: 'Inventory risk and reorder analytics monitoring stock cover, lead-time variability, and stockout exposure across SKUs and warehouses.',
+    metrics: [
+      { label: 'Focus', value: 'Stock & Lead Time' },
+      { label: 'App Tab', value: 'Overview + Visuals' },
+      { label: 'Framework', value: 'Streamlit' }
+    ],
+    tags: ['Python', 'Pandas', 'Inventory', 'Streamlit', 'Matplotlib'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Balancing working capital against stockouts requires tracking demand velocity, supplier lead times, and safety buffers together.',
+    solution: 'An inventory risk workbench evaluating stock coverage, lead-time delays, stockout flags, and supply shock scenarios.',
+    processSteps: [
+      'Load SKU/warehouse master data, movement logs, and shock scenarios; audit negative or missing stock.',
+      'Compute stock cover, rolling demand/lead time, Z-scores, and stressed stockout exposure.',
+      'Inspect visual charts, SKU watchlists, audit summary, and source code.'
+    ],
+    data: 'SKU/warehouse catalog records, daily inventory/movement logs, and supply disruption scenarios.',
+    approach: 'Cleaned negative/missing counts, calculated coverage and stress scenarios, and visualized stock pressure and SKU watchlists.',
+    results: 'Helped pinpoint high-risk SKUs and supply bottlenecks with interactive warehouse and scenario filters.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['negative_stock', 'lead_time_na', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/prep.py', 'src/metrics.py', 'src/charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8504',
+    localUrl: 'https://inventory-stockout-risk.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/inventory-stockout-risk-workbench',
+      demo: 'https://inventory-stockout-risk.streamlit.app/'
+    }
+  },
+  {
+    slug: 'healthcare-icu-workbench',
+    folder: 'healthcare-icu-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'line',
+    previewImage: '/projects/healthcare-icu-workbench/result-main.png',
+    gallery: imgList('healthcare-icu-workbench', 6),
+    title: 'Healthcare ICU Capacity, LOS & Readmission Workbench',
+    summary: 'Hospital critical-care analytics combining encounter severity, lab risk, rolling ICU hours, Z-scores, and surge scenarios.',
+    metrics: [
+      { label: 'Encounters', value: '45 + Daily Log' },
+      { label: 'Stats', value: 'Z-Score + 7d Roll' },
+      { label: 'Scenarios', value: '3 Surge Modes' }
+    ],
+    tags: ['Python', 'Pandas', 'Healthcare', 'Z-Score', 'Streamlit'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Static bed counts and unadjusted averages can miss rising ICU acuity and readmission risk ahead of seasonal or bed-lockout surges.',
+    solution: 'A critical-care analytics workbench combining encounter severity, lab risk, rolling ICU hours, Z-scores, and surge scenarios.',
+    processSteps: [
+      'Load encounter admissions CSV, SQLite telemetry logs, and JSON surge scenarios; audit data quality.',
+      'Impute missing fields and compute 7-day rolling ICU load, severity Z-scores, and surge projections.',
+      'Explore 6 charts, ward/encounter tables, audit JSON, and source code.'
+    ],
+    data: 'Encounter admissions CSV, SQLite daily telemetry (ICU hours, bed-days, lab risk index, discharge readiness), and JSON surge scenarios.',
+    approach: 'Audited and merged encounter and telemetry streams, engineered severity Z-scores and 7-day rolling ICU load, and modeled surge scenarios.',
+    results: 'Delivered ward surge projections, severity/lab risk visuals, and an encounter risk watchlist in Streamlit.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['missing_vitals', 'los_bounds', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/prep.py', 'src/metrics.py', 'src/charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8505',
+    localUrl: 'https://healthcare-icu-capacity.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/healthcare-icu-capacity-workbench',
+      demo: 'https://healthcare-icu-capacity.streamlit.app/'
+    }
+  },
+  {
+    slug: 'saas-revenue-churn-workbench',
+    folder: 'saas-revenue-churn-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'area',
+    previewImage: '/projects/saas-revenue-churn-workbench/result-main.png',
+    gallery: imgList('saas-revenue-churn-workbench', 6),
+    title: 'SaaS Revenue, Cohort Retention & Churn Risk Workbench',
+    summary: 'Subscription revenue and retention analytics across 180 accounts and 1,080 monthly billing rows with NRR, cohort heatmaps, and 6 charts.',
+    metrics: [
+      { label: 'Billing Rows', value: '1,080 (180 Accts)' },
+      { label: 'Charts', value: '6 Visuals' },
+      { label: 'Retention Metric', value: 'NRR + Cohorts' }
+    ],
+    tags: ['Python', 'Pandas', 'SaaS MRR', 'Cohort Analysis', 'Streamlit'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Headline MRR growth can hide seat under-utilization, support friction, and cohort churn under macroeconomic budget contractions.',
+    solution: 'A SaaS MRR and churn workbench computing net retention, seat utilization, 3-month rolling usage/tickets, and scenario risk MRR.',
+    processSteps: [
+      'Load 180-account CSV, 1,080-row SQLite billing logs, and JSON macro shocks; audit duplicates and invalid MRR.',
+      'Engineer net MRR movements, NRR, rolling usage/ticket trends, MRR Z-scores, and scenario risk MRR.',
+      'Inspect 6 charts, tier/cohort tables, account watchlists, audit JSON, and source code.'
+    ],
+    data: '180-account master CSV, 1,080-row SQLite monthly billing/usage table, and JSON macro shock scenarios.',
+    approach: 'Engineered expansion, contraction, and churned MRR, Net Revenue Retention (NRR), seat utilization, 3-month rolling usage/tickets, and scenario risk MRR.',
+    results: 'Built a 6-chart Streamlit workbench with interactive scenario selection, ticket thresholds, cohort churn heatmaps, and account watchlists.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['negative_mrr', 'missing_seats', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/saas_prep.py', 'src/saas_metrics.py', 'src/saas_charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8506',
+    localUrl: 'https://saas-revenue-churn.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/saas-revenue-churn-workbench',
+      demo: 'https://saas-revenue-churn.streamlit.app/'
+    }
+  },
+  {
+    slug: 'energy-grid-risk-workbench',
+    folder: 'energy-grid-risk-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'line',
+    previewImage: '/projects/energy-grid-risk-workbench/result-main.png',
+    gallery: imgList('energy-grid-risk-workbench', 6),
+    title: 'Energy Grid & Renewable Load Balancing Risk Workbench',
+    summary: 'Power grid telemetry and stress analytics across 60 substations and 1,440 intervals tracking net load, reserve margins, and MW deficits.',
+    metrics: [
+      { label: 'Telemetry Rows', value: '1,440 (60 Subs)' },
+      { label: 'Charts', value: '6 Visuals' },
+      { label: 'Stress Models', value: '3 Grid Shocks' }
+    ],
+    tags: ['Python', 'Pandas', 'Energy Grid', 'Time Series', 'Streamlit'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Variable renewable generation and peak demand shifts create overload and deficit risks that average capacity figures conceal.',
+    solution: 'A grid reliability workbench tracking net load, renewable share, reserve margins, Z-scores, and MW deficits under stress scenarios.',
+    processSteps: [
+      'Load 60-substation CSV, 1,440-row SQLite interval logs, and JSON grid shocks; audit invalid load/capacity.',
+      'Compute net load, capacity utilization, 6-period rolling metrics, net-load Z-scores, and MW deficits.',
+      'View 6 charts, zone/region heatmaps, substation watchlists, audit JSON, and source code.'
+    ],
+    data: '60-substation master CSV, 1,440-row SQLite interval telemetry, and JSON grid stress scenarios (heatwave, renewable drop, line trip).',
+    approach: 'Computed net load, renewable share, capacity utilization, reserve margins, 6-period rolling stats, net-load Z-scores, and scenario MW deficits.',
+    results: 'Created an interactive grid risk workbench with 6 charts, zone-region heatmaps, health sliders, and substation watchlists.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['negative_load', 'missing_health', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/grid_prep.py', 'src/grid_metrics.py', 'src/grid_charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8507',
+    localUrl: 'https://energy-grid-load.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/energy-grid-load-risk-workbench',
+      demo: 'https://energy-grid-load.streamlit.app/'
+    }
+  },
+  {
+    slug: 'ecommerce-fraud-returns-workbench',
+    folder: 'ecommerce-fraud-returns-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'bars',
+    previewImage: '/projects/ecommerce-fraud-returns-workbench/result-main.png',
+    gallery: imgList('ecommerce-fraud-returns-workbench', 6),
+    title: 'E-Commerce Marketplace Fraud, Return & Unit Economics Workbench',
+    summary: 'Marketplace unit-economics and risk workbench across 90 sellers and 1,800 settlements analyzing net GMV, return/chargeback rates, and leakage.',
+    metrics: [
+      { label: 'Settlement Rows', value: '1,800 (90 Sellers)' },
+      { label: 'Charts', value: '6 Visuals' },
+      { label: 'Risk Signals', value: 'Returns + Chargebacks' }
+    ],
+    tags: ['Python', 'Pandas', 'Unit Economics', 'Fraud Risk', 'Streamlit'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'High-return categories, chargebacks, and shipping/commission dynamics can erode marketplace margin during sales peaks or fraud spikes.',
+    solution: 'A marketplace risk workbench tracking net GMV, return and chargeback rates, platform take, return Z-scores, and scenario leakage.',
+    processSteps: [
+      'Load 90-seller CSV, 1,800-row SQLite settlements, and JSON shocks; audit negative/missing values and duplicates.',
+      'Compute net GMV, return rate %, chargebacks per 100 orders, 7-day rolling averages, Z-scores, and leakage.',
+      'Explore 6 charts, category/seller tables, audit JSON, and source code.'
+    ],
+    data: '90-seller catalog CSV, 1,800-row SQLite order settlement logs, and JSON marketplace shock scenarios.',
+    approach: 'Calculated net GMV, return rate %, chargebacks per 100 orders, platform take, 7-day rolling GMV/refunds, return Z-scores, and scenario leakage.',
+    results: 'Delivered 6 visual analytics charts, fulfillment/category heatmaps, seller tenure filters, and high-risk seller watchlists.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['negative_refunds', 'invalid_orders', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/marketplace_prep.py', 'src/marketplace_metrics.py', 'src/marketplace_charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8508',
+    localUrl: 'https://ecommerce-fraud-returns.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/ecommerce-fraud-returns-workbench',
+      demo: 'https://ecommerce-fraud-returns.streamlit.app/'
+    }
+  },
+  {
+    slug: 'customer-churn-ltv-workbench',
+    folder: 'customer-churn-ltv-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'area',
+    previewImage: '/projects/customer-churn-ltv-workbench/result-main.png',
+    gallery: imgList('customer-churn-ltv-workbench', 6),
+    title: 'Telecom Customer LTV, Churn & Retention Elasticity Workbench',
+    summary: 'Subscription retention and LTV analytics across 200 customers and 2,400 monthly records modeling ARPU, churn hazard, and LTV at risk.',
+    metrics: [
+      { label: 'Billing Rows', value: '2,400 (200 Custs)' },
+      { label: 'Charts', value: '6 Visuals' },
+      { label: 'Core Metric', value: 'Est. LTV & Hazard' }
+    ],
+    tags: ['Python', 'Pandas', 'Customer LTV', 'Churn', 'Streamlit'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Monthly churn and support spikes erode customer lifetime value across contract tiers and regions under price wars or service disruptions.',
+    solution: 'A customer LTV and retention workbench modeling ARPU, rolling usage/support spikes, billing Z-scores, tenure cohorts, and LTV at risk.',
+    processSteps: [
+      'Load 200-customer CSV, 2,400-row SQLite billing logs, and JSON shocks; audit invalid tenure and negative bills.',
+      'Engineer ARPU, 3-month rolling spikes, billing Z-scores, tenure cohorts, estimated LTV, and LTV at risk.',
+      'Inspect 6 charts, contract/customer tables, audit JSON, and source code.'
+    ],
+    data: '200-customer profile CSV, 2,400-row SQLite monthly usage/billing table, and JSON retention shock scenarios.',
+    approach: 'Engineered ARPU, 3-month rolling usage/support spikes, billing Z-scores, tenure cohorts, estimated LTV, and scenario-adjusted LTV at risk.',
+    results: 'Built a 6-chart retention workbench with contract shock comparisons, cohort-contract heatmaps, and customer risk watchlists.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['negative_billing', 'missing_satisfaction', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/churn_prep.py', 'src/churn_metrics.py', 'src/churn_charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8509',
+    localUrl: 'https://customer-ltv-churn.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/customer-ltv-churn-workbench',
+      demo: 'https://customer-ltv-churn.streamlit.app/'
+    }
+  },
+  {
+    slug: 'global-logistics-risk-workbench',
+    folder: 'global-logistics-risk-workbench',
+    category: 'Data Analyst',
+    year: '2026',
+    featured: true,
+    chartType: 'line',
+    previewImage: '/projects/global-logistics-risk-workbench/result-main.png',
+    gallery: imgList('global-logistics-risk-workbench', 6),
+    title: 'Global Logistics Delay, Freight Cost & Reliability Workbench',
+    summary: 'Multi-modal freight analytics across 150 lanes and 2,400 shipment records tracking transit delays, cost/kg, and disruption cost shocks.',
+    metrics: [
+      { label: 'Shipment Rows', value: '2,400 (150 Lanes)' },
+      { label: 'Charts', value: '6 Visuals' },
+      { label: 'Modes', value: 'Ocean, Air, Rail, Road' }
+    ],
+    tags: ['Python', 'Pandas', 'Logistics', 'Supply Chain', 'Streamlit'],
+    tools: ['Python', 'Pandas', 'NumPy', 'SQLite', 'Matplotlib', 'Seaborn', 'Streamlit'],
+    problem: 'Port congestion, carrier reliability gaps, and fuel/delay surcharges inflate freight costs across global trade corridors.',
+    solution: 'A logistics analytics workbench evaluating freight spend, cost/kg, rolling delays, delay Z-scores, and disruption cost scenarios.',
+    processSteps: [
+      'Load 150-lane CSV, 2,400-row SQLite shipment logs, and JSON scenarios; audit negative weight/cost and duplicates.',
+      'Compute effective cost/kg, 5-day rolling delay/spend, delay Z-scores, on-time flags, and stressed costs.',
+      'Explore 6 charts, mode/lane tables, audit JSON, and source code.'
+    ],
+    data: '150-lane/carrier CSV, 2,400-row SQLite shipment tracking logs, and JSON disruption scenarios.',
+    approach: 'Computed effective cost/kg, 5-day rolling delay/spend, delay Z-scores, on-time flags, and scenario-stressed freight costs.',
+    results: 'Completed the 10-project portfolio with 6 charts, corridor-mode delay heatmaps, reliability sliders, and lane watchlists.',
+    auditSummary: { sources: ['CSV', 'SQLite', 'JSON'], checks: ['negative_weight', 'negative_cost', 'duplicates'], status: 'verified' },
+    sourceFiles: ['app.py', 'src/logistics_prep.py', 'src/logistics_metrics.py', 'src/logistics_charts.py'],
+    launchCmd: 'streamlit run app.py --server.port 8510',
+    localUrl: 'https://global-logistics-delay.streamlit.app/',
+    links: {
+      github: 'https://github.com/aliraza-ai-dev/global-logistics-delay-workbench',
+      demo: 'https://global-logistics-delay.streamlit.app/'
+    }
+  }
+];
