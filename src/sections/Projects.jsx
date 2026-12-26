@@ -92,7 +92,7 @@ export function Projects({ activeCategory, setActiveCategory, hoveredSkill, onSe
       id="projects"
       eyebrow="SELECTED CASE STUDIES"
       title="Analytics, Machine Learning & Systems"
-      subtitle="Weighted toward Data Analyst and Machine Learning work. Click any card to inspect results, launch Streamlit, or view source."
+      subtitle="Explore the results, try a live demo or review the source code behind each project."
     >
       <div
         role="tablist"
@@ -190,7 +190,7 @@ export function Projects({ activeCategory, setActiveCategory, hoveredSkill, onSe
                     </div>
                   </div>
 
-                  <div className="mt-6 flex items-end justify-between gap-4 border-t border-slate-200/70 pt-4">
+                  <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-slate-200/70 pt-4">
                     <div className="flex flex-wrap gap-1.5">
                       {project.tags.slice(0, 4).map((tag) => (
                         <Tag
@@ -205,6 +205,12 @@ export function Projects({ activeCategory, setActiveCategory, hoveredSkill, onSe
                       ))}
                     </div>
 
+                    {project.links?.demo?.startsWith('/demos/') && (
+                      <a href={project.links.demo} onClick={(e) => e.stopPropagation()}
+                        className="shrink-0 text-sm font-semibold text-sky-700 hover:underline">
+                        Live demo
+                      </a>
+                    )}
                     <span className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-medium text-sky-700 transition-transform group-hover:translate-x-0.5">
                       View case study
                       <ArrowUpRight className="h-3.5 w-3.5" />

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildSense | GitHub Actions turnaround</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#142f42;font:16px/1.5 system-ui,sans-serif}header{background:#102b40;color:white}header div,main{max-width:1060px;margin:auto;padding:0 24px}header div,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}header div{height:70px}header b{font-size:21px;letter-spacing:-.7px}header b span{color:#71e3c4}a{color:inherit;text-decoration:none;font-size:14px}a:hover{text-decoration:underline}
+main{padding-block:36px}h1{letter-spacing:-1.5px;font-size:clamp(28px,4vw,42px);line-height:1.18;margin:6px 0 12px}h2{font-size:20px;margin:0 0 18px}p{color:#4c6476;margin:6px 0 16px}small{font:600 12px monospace;color:#116859;letter-spacing:1.3px}section{background:white;border:1px solid #d6e1e8;padding:26px;border-radius:16px;margin-top:20px}.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:18px}label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}select{width:100%;padding:12px;font:inherit;border:1px solid #afc3d1;border-radius:8px;background:white;color:inherit}output{display:block;font-size:48px;font-weight:650;letter-spacing:-2px;margin:6px 0}.result{background:#103349;color:white}.result p,.result small{color:#a3e7d7}.result span{font-size:14px;color:#dbebf3}.bar{border-radius:6px;background:#e7eef4;margin:6px 0 12px}.bar div{height:13px;border-radius:6px;background:#18796b}footer{font-size:14px;color:#465d6e;margin-top:22px}footer a{font-weight:bold;color:#00685b}.line{font-size:14px}section p:last-child{margin-bottom:0}@media(max-width:650px){.grid{display:block}main,header div{padding-inline:16px}section{padding:20px}main{padding-top:24px}header a{font-size:12px}}
+</style></head><body>
+<header><div><b>Build<span>Sense</span></b><a href="/#/projects/buildsense">← Case study</a></div></header>
+<main><small>GITHUB ACTIONS &nbsp; / &nbsp; SCIKIT-LEARN</small>
+<h1>How long will this workflow take?</h1>
+<p>Choose a workflow and a trigger to estimate the time from creation to the last recorded update.</p>
+<div class="grid"><section><h2>Workflow settings</h2>
+<label for="workflow">Workflow</label><select id="workflow"><option>Unit tests</option><option>Wheel builder</option></select>
+<label for="trigger">Trigger</label><select id="trigger"><option value="schedule">Scheduled</option><option value="pull_request">Pull request</option><option value="push">Push</option></select>
+</section><section class="result" aria-live="polite"><small>ESTIMATED TURNAROUND</small><output id="eta"></output><p id="count"></p><span id="range"></span></section></div>
+<section><h2>Average absolute error on 122 later runs</h2>
+<div class="line">Overall median <b>15.75 min</b></div><div class="bar"><div style="width:100%;background:#7391aa"></div></div>
+<div class="line">Workflow and trigger median <b>6.29 min</b></div><div class="bar"><div style="width:39.94%"></div></div>
+<p>The grouped estimate reduced average error by 60%. Unit tests were harder to predict, averaging 10.27 minutes of error compared with 1.90 for Wheel builder.</p></section>
+<footer>Based on runs from 9–26 December 2026 UTC. Includes cancellations, failures, queue time and possible later updates. The estimate measures elapsed time, not CPU usage. All calculations run in your browser. <a href="https://github.com/aliraza-ai-dev/buildsense">View source ↗</a></footer></main>
+<script>
+const groups={"Unit tests|pull_request": [283, 17.59166666666667, 25.016666666666666, 31.891666666666666], "Unit tests|push": [41, 24.95, 28.366666666666667, 35.55], "Unit tests|schedule": [11, 29.333333333333332, 46.8, 58.71666666666667], "Wheel builder|pull_request": [329, 0.15, 0.2, 0.23333333333333334], "Wheel builder|schedule": [13, 46.61666666666667, 50.11666666666667, 52.1], "all": [677, 0.2, 0.5833333333333334, 27.116666666666667]};
+const get=id=>document.getElementById(id);
+const format=m=>m<1?Math.round(m*60)+' sec':Number(m.toFixed(2))+' min';
+function update(){
+ const key=get('workflow').value+'|'+get('trigger').value;
+ const [n,low,median,high]=groups[key]||groups.all;
+ get('eta').textContent=format(median);
+ get('count').textContent=groups[key]?'Median of '+n+' matching runs':'No matching runs. Using the median of all '+n+' historical runs.';
+ get('range').textContent='The middle 50% of these runs took '+format(low)+' to '+format(high)+'.';
+}
+document.querySelectorAll('select').forEach(el=>el.onchange=update);
+update();
+</script></body></html>

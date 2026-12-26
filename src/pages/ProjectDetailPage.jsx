@@ -268,7 +268,7 @@ export function ProjectDetailPage({ slug, navigate }) {
               ))}
             </div>
             <p className="mt-4 text-sm text-slate-600">
-              Open the full Python implementation on GitHub or run the Streamlit command above to inspect live code inside the Source Code tab.
+              Open the GitHub repository below for implementation details and setup instructions.
             </p>
           </div>
         )}
@@ -293,7 +293,7 @@ export function ProjectDetailPage({ slug, navigate }) {
               className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-800 transition hover:border-sky-300 hover:bg-sky-50"
             >
               <ExternalLink className="h-3.5 w-3.5 text-sky-600" />
-              Open Streamlit App
+              Open live demo
             </a>
           )}
         </div>
