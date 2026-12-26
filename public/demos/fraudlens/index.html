@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FraudLens • Review desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#172d41;font:15px/1.5 system-ui}header{background:#102739;color:white;padding:20px 6%;font-size:21px}header small{float:right;color:#83e4cd;margin-top:5px}main{width:min(1120px,92%);margin:30px auto}h1,h2,p{margin:0 0 10px}h2{font-size:18px}p,small{color:#516679}small{font-size:12px;letter-spacing:1px}section,article{background:white;border:1px solid #dfe5eb;border-radius:14px;padding:19px}section{margin:18px 0}.grid,.pair{display:grid;gap:14px;grid-template-columns:repeat(4,1fr)}.pair{grid-template-columns:1.25fr 1fr;margin-top:16px}b{color:#007769}strong{font-size:28px;display:block}input{accent-color:#007769;width:100%;margin:16px 0}select,button{color:inherit;background:white;border:1px solid #ccd9df;border-radius:7px;padding:9px;font:inherit;cursor:pointer}button{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;text-align:left;width:100%;margin:5px 0;border-color:#edf1f5;font-size:14px}button:hover,.active{background:#e3f7f3;border-color:#62c4b4}#list{max-height:385px;overflow:auto}.bar{background:#e9eff3;border-radius:6px;margin:4px 0 10px}.bar div{height:9px;background:#007769;border-radius:6px}i{font-style:normal;float:right}#detail{font-size:14px}label{margin-right:12px} @media(max-width:750px){.grid{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}article,section{padding:12px}header small{font-size:10px}button{font-size:12px}select{margin-bottom:6px}h1{font-size:25px}}
+</style>
+<header>◈ &nbsp;FraudLens <small>SYNTHETIC REPLAY</small></header>
+<main><h1>Which payments deserve review?</h1><p>10,000 simulated payments · 10 days · 170 confirmed frauds. Outcomes are revealed for evaluation.</p>
+<section><label for="cap">Daily review capacity &nbsp; <b id="num"></b></label>
+<input type="range" min="1" max="100" value="20" id="cap">
+<div id="compare"></div></section>
+<div class="grid" id="stats"></div>
+<div class="pair"><article><h2>Review queue</h2>
+<label>Day <select id="date"></select></label><select id="filter" aria-label="Outcome filter"><option>All alerts</option><option>False alerts</option><option>Missed fraud</option></select>
+<p style="margin-top:14px">Rank &nbsp; / &nbsp; Payment ID &nbsp; / &nbsp; PKR &nbsp; / &nbsp; Score</p><div id="list"></div></article>
+<article id="detail"></article></div>
+<section><h2>What did the second shift buy?</h2><p id="delta"></p>Scores rank payments for investigation. They are uncalibrated. Amounts describe simulated exposure, not money saved. The capacity control affects the full replay. Day and outcome only filter the queue.</section></main>
+<script src="replay-v1.js"></script><script>
+const el=id=>document.getElementById(id),pct=x=>(100*x).toFixed(1)+'%', money=x=>Math.round(x).toLocaleString('en-US');
+const days=Array.from({length:10},(_,i)=>51+i);
+el('date').innerHTML=days.map(d=>'<option>'+d+'</option>').join('');
+for(const d of days) rows.filter(r=>r.day===d).sort((a,b)=>b.amount-a.amount||a.tx-b.tx).forEach((r,i)=>r.baseline=i+1);
+function bar(label,value,width,color='#007769'){return label+'<i>'+value+'</i><div class="bar"><div style="width:'+width+'%;background:'+color+'"></div></div>'}
+function show(r,button){
+document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));
+if(!r){el('detail').innerHTML='No matching cases. Try another day.';return}
+const names=['Amount','Amount vs history','Prior activity','New device','New recipient','Night payment'];
+el('detail').innerHTML='<small>WALLET '+r.wallet+' · '+(r.fraud?'FRAUD':'LEGITIMATE')+'</small><h2>Payment #'+r.tx+' · PKR '+money(r.amount)+'</h2><p>'+r.ratio.toFixed(2)+'× prior mean across '+r.prior_count+' payments. '+[r.new_device?'New device':'Known device',r.new_payee?'new recipient':'known recipient',r.night?'night':'daytime'].join(', ')+'.</p><h2>Why this score?</h2>'+r.impact.map((v,i)=>[v,names[i]]).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).map(([v,n])=>bar(n,(v>0?'+':'')+v.toFixed(2),100*Math.abs(v)/Math.max(...r.impact.map(Math.abs),.001),v>0?'#b65231':'#007769')).join('')+'<p>TreeSHAP contributions in log-odds. Orange raises the model score, green lowers it. These describe the model, not intent.</p>'
+}
+function update(){
+const k=+el('cap').value,d=+el('date').value,f=el('filter').selectedIndex;
+const hits=(key,n)=>rows.filter(r=>r.fraud&&r[key]<=n).length;
+let h=hits('position',k),a=hits('baseline',k),next=hits('position',2*k)-h;
+el('num').textContent=k+' of 1,000 payments';
+el('compare').innerHTML=bar('XGBoost',h+' / 170 caught',100*h/170)+bar('Largest amount first',a+' / 170 caught',100*a/170,'#637d9a');
+el('stats').innerHTML=[['Precision',pct(h/(10*k))],['Recall',pct(h/170)],['False alerts',10*k-h],['Missed fraud',170-h]].map(([n,v])=>'<article>'+n+'<strong>'+v+'</strong></article>').join('');
+el('delta').textContent='Doubling capacity to '+2*k+' per day would flag '+next+' extra frauds and add '+(10*k-next)+' legitimate payments over ten days.';
+let q=rows.filter(r=>r.day===d&&(f===2?r.position>k&&r.fraud:r.position<=k&&(!f||!r.fraud)));
+el('list').replaceChildren();el('list').scrollTop=0;
+q.forEach(r=>{let b=document.createElement('button');b.innerHTML=[r.position,r.tx,money(r.amount),r.score.toFixed(4)].map(x=>'<span>'+x+'</span>').join('');b.onclick=()=>show(r,b);el('list').append(b)});
+show(q[0],el('list').firstChild)
+}
+document.oninput=update;update()
+</script></html>
