@@ -1,0 +1,63 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VectorLane | Search comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#16223c;font:15px/1.5 system-ui}main,nav{width:min(1140px,92%);margin:auto}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ccd3df}nav b{font-size:21px;letter-spacing:-1px}nav b span{color:#5447bc}small,label,.pill{font:600 11px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}h1{font:normal clamp(33px,5vw,55px)/1.12 Georgia;margin:30px 0 10px}p{margin:7px 0 16px}.panel,article{padding:21px;border:1px solid #dae0ea;background:white;border-radius:14px;margin:12px 0}select,input,button{border-radius:8px;padding:12px;border:1px solid #cbd3df;background:white;font:inherit;color:inherit;max-width:100%;min-width:0}button{cursor:pointer;font-weight:600}button:hover{background:#e9e8ff}input,select{width:100%;margin-top:6px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.controls{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.try button{margin:13px 6px 0 0;font-size:13px;padding:7px 11px}.dark{background:#182440;color:white;border-radius:14px;padding:20px;margin:18px 0}.dark b{color:#a7f1df;font-size:22px}.dark p{margin:0;color:#dae4f9;font-size:13px}h2{font-size:19px;margin:0}.pill{color:#463595;background:#ece9ff;padding:4px 8px;border-radius:5px}article p{font:17px/1.57 Georgia}article{overflow-wrap:anywhere}footer{font:12px/1.6 monospace;color:#526079;margin:15px 0;overflow-wrap:anywhere}a{color:inherit}summary{cursor:pointer;color:#493c9d}details{margin:10px 0}mark{background:#fff0ad}#terms{font-size:13px;margin-top:14px;color:#53627b}.score{font:bold 13px monospace}.rail{height:6px;background:#e9e9f4;border-radius:9px;margin:14px 0;overflow:hidden}.bar{height:100%;background:#6857d0}#kw .bar{background:#138875}button:disabled{opacity:.45} @media(max-width:720px){.grid{display:block}.panel,article{padding:15px}label{display:block;margin:8px 0}.dark div{margin-bottom:10px}section{margin:20px 0}}
+</style>
+<nav><b><span>◈</span> VectorLane</b><small>09 / Ali Raza · Offline search</small></nav>
+<main><h1>Same question, two search methods.</h1><p>Compare word matches with patterns learned from 2,788 contract excerpts. Both searches stay inside one selected contract.</p>
+<div class=panel><div class="grid controls"><label>Contract · 432 sources<select id=doc></select></label><label>English question<input id=q maxlength=450 value="Who may examine financial statements?"></label></div>
+<div class="line try"><div><button id=win>Audit example</button><button id=loss>Liability counterexample</button></div><button id=save>Export top results ↓</button></div><div id=terms></div></div>
+<div class="dark line"><div><small>First result on topic</small><p>2,292 trials · 18 question templates · 164 contracts</p></div><div><b>78.75%</b> LSA <p>1,805 first hits</p></div><div><b>67.93%</b> Keywords<p>1,557 first hits</p></div><div><b>+248</b> net wins<p>364 gains · 116 losses</p></div></div>
+<div class=grid><section><h2>01 &nbsp; Vector search</h2><small>96 dimensions · cosine similarity</small><div id=lsa></div></section><section><h2>02 &nbsp; Keyword search</h2><small>Distinct terms · exact matches</small><div id=kw></div></section></div>
+<footer>Scores use different scales. Highlighting shows literal matches only. Labels are CUAD annotations. Relevance does not verify the legal answer. Only six topics are indexed. Offsets are original character positions with the end excluded.<br>Adapted and normalized from <a href="https://huggingface.co/datasets/theatticusproject/cuad">CUAD v1, The Atticus Project</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></main>
+<script>
+const {terms,rows,stop,blob}=PAYLOAD;
+const values=new Float32Array(Uint8Array.from(atob(blob),x=>x.charCodeAt(0)).buffer);
+const vocab=new Map(terms.map((t,i)=>[t,i])), groups=new Map(), ignored=new Set(stop);
+const tokenize=s=>(s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(t=>!ignored.has(t));
+const words=rows.map((r,i)=>{if(!groups.has(r.source))groups.set(r.source,[]);groups.get(r.source).push(i);return new Set(tokenize(r.text))});
+function rank(source,question){
+ const freq=new Map();for(let t of tokenize(question))freq.set(t,(freq.get(t)||0)+1);
+ const v=new Float32Array(96),lsa=[],kw=[];
+ for(let [t,n] of freq)if(vocab.has(t))for(let j=0;j<96;j++)v[j]+=n*values[vocab.get(t)*96+j];
+ let norm=Math.hypot(...v);
+ for(let i of groups.get(source)){
+  let matches=[...freq.keys()].filter(t=>words[i].has(t));
+  if(matches.length)kw.push({i,score:matches.length,matches});
+  if(norm){let dot=0;for(let j=0;j<96;j++)dot+=v[j]*values[(terms.length+i)*96+j];
+  if(dot>0)lsa.push({i,score:dot/norm,matches})}
+ }
+ for(let a of [lsa,kw])a.sort((a,b)=>b.score-a.score||a.i-b.i);
+ return {lsa,kw,keys:[...freq.keys()]}
+}
+const $=s=>document.querySelector(s),doc=$('#doc'),q=$('#q');
+for(let s of [...groups.keys()].sort())doc.add(new Option(s,s));
+const dova=[...groups.keys()].find(s=>s.startsWith('DovaPharmaceuticalsInc_'));
+function add(parent,tag,str,cls=''){let x=document.createElement(tag);x.textContent=str;x.className=cls;parent.append(x);return x}
+let bundle;
+function show(){
+ let hits=rank(doc.value,q.value);
+ bundle={source:doc.value,query:q.value,credit:'CUAD v1, The Atticus Project, CC BY 4.0, normalized excerpts'};
+ $('#terms').textContent='In vector vocabulary · '+(hits.keys.filter(t=>vocab.has(t)).join(' / ')||'none')+'   |   Outside vocabulary · '+(hits.keys.filter(t=>!vocab.has(t)).join(' / ')||'none');
+ for(let m of ['lsa','kw']){
+ let parent=$('#'+m);parent.replaceChildren();
+ let top=hits[m].slice(0,3);
+ bundle[m]=top.map(h=>({...rows[h.i],score:h.score,matched:h.matches}));
+ if(!top.length)add(parent,'article',m==='lsa'?'No positive similarity. Try more specific English terms.':'No exact terms matched. Try another phrase or check the vector results.');
+ top.forEach(({i,score,matches},n)=>{
+ let r=rows[i],card=add(parent,'article',''),head=add(card,'div','','line');
+ add(head,'span',(n+1)+' / '+r.topic,'pill');add(head,'span',m==='lsa'?score.toFixed(3):score+' terms','score');
+ add(add(card,'div','','rail'),'div','','bar').style.width=Math.min(100,100*score/(m==='lsa'?1:hits.keys.length))+'%';
+ let p=add(card,'p','');
+ for(let s of r.text.split(/([A-Za-z0-9]+)/))if(matches.includes(s.toLowerCase()))add(p,'mark',s);else p.append(s);
+ let d=add(card,'details','');add(d,'summary','Source · ['+r.start+', '+r.end+')');add(d,'footer',r.source);
+ })
+ }
+ $('#save').disabled=!(hits.lsa.length||hits.kw.length)
+}
+function example(query){doc.value=dova;q.value=query;show()}
+$('#win').onclick=()=>example('Who may examine financial statements?');
+$('#loss').onclick=()=>example('Is there a cap on liability?');
+q.oninput=doc.onchange=show;
+$('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));a.download='comparison.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#win').onclick()
+</script></html>

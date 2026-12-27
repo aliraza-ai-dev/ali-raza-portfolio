@@ -1,0 +1,80 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CiteLane · Contract research</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ed;color:#153638;font:15px/1.55 system-ui}nav,main{width:min(1150px,92%);margin:auto}header{background:#103638;color:#fff}nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}nav{padding:18px 0}nav strong{font: bold 25px Georgia}small,label,.tag{font:600 11px/1.5 monospace;text-transform:uppercase;letter-spacing:1px}nav small{color:#caeddc}h1{font:normal clamp(34px,5vw,55px) Georgia;letter-spacing:-1px;margin:32px 0 8px}p{margin:8px 0 14px}h2{font:25px Georgia;margin:0 0 10px}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.box,article{border:1px solid #d4ddd5;border-radius:13px;background:white;padding:21px;margin:13px 0;overflow-wrap:anywhere}select,input,button{font:inherit;color:inherit;background:white;border-radius:8px;border:1px solid #bccbc3;padding:11px;min-width:0;max-width:100%}select,input{width:100%;margin-top:5px;text-transform:none;letter-spacing:normal;font:15px system-ui}button{cursor:pointer;font-weight:600}button:hover{background:#e2f0de}button:disabled{opacity:.46;cursor:default}.primary{background:#12645b;color:white;padding:12px 23px}.primary:hover{background:#204440}.chips button{font-size:13px;padding:6px 10px;margin:9px 4px 0 0}form .line{margin-top:14px}.tag{background:#e0efde;padding:4px 7px;border-radius:5px}article p,blockquote{font:17px/1.52 Georgia}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #b98742;background:#faf7f0}footer{font:12px/1.6 monospace;color:#466462;overflow-wrap:anywhere;padding:10px 0}a{color:inherit}details summary{cursor:pointer;color:#216158}#answer{background:#e6f1ea;border-color:#b8d5c8}.note{font-size:13px;color:#425f5c}#mode{width:auto;margin:0}article:target{outline:3px solid #ba8748}section{min-width:0} @media(max-width:770px){.grid{display:block}.box,article{padding:14px}label{display:block;margin-bottom:10px}h1{margin-top:20px}.primary{width:100%}}
+</style>
+<header><nav><strong>◩ CiteLane</strong><small>Contract research / Ali Raza &nbsp; 10</small></nav></header>
+<main><h1>What does the contract say?</h1><p>Ask in English and check the supporting language. Search covers selected clauses from 432 contracts.</p>
+<form class=box><div class=grid><label>01 / Contract<select id=doc></select></label><label>02 / Question<input id=q maxlength=450 required placeholder="Ask about a clause"></label></div>
+<div class=chips><button type=button id=audit>Audit rights</button><button type=button id=cap>Liability limit</button><button type=button id=miss>Missing evidence</button></div>
+<div class=line><select id=mode aria-label="Answer mode"><option value=extract>Evidence only</option><option value=llm id=llm>Local LLM + citations</option></select><button class=primary id=ask>Ask CiteLane →</button></div>
+<div class=note id=hint></div></form>
+<div class=grid><section><div class=line><h2>Research note</h2><button id=save>Export JSON ↓</button></div><div class=box id=answer aria-live=polite></div><p class=note>Scores measure similarity, not truth. Citation checks verify the quoted text, not the interpretation. Read complete provisions before relying on a result.</p></section><section><h2>Source passages</h2><div id=evidence></div></section></div>
+<footer>Research demo · Six topics only · No legal advice. Original character ranges exclude the end position. Whitespace normalized. Excerpts adapted from <a href="https://huggingface.co/datasets/theatticusproject/cuad">CUAD v1, The Atticus Project</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></footer></main>
+<script>
+
+const {terms,rows,stop,blob}=PAYLOAD;
+const values=new Float32Array(Uint8Array.from(atob(blob),x=>x.charCodeAt(0)).buffer);
+const vocab=new Map(terms.map((t,i)=>[t,i])), groups=new Map(), ignored=new Set(stop);
+const tokenize=s=>(s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(t=>!ignored.has(t));
+const words=rows.map((r,i)=>{if(!groups.has(r.source))groups.set(r.source,[]);groups.get(r.source).push(i);return new Set(tokenize(r.text))});
+function rank(source,question){
+ const freq=new Map();for(let t of tokenize(question))freq.set(t,(freq.get(t)||0)+1);
+ const v=new Float32Array(96),lsa=[],kw=[];
+ for(let [t,n] of freq)if(vocab.has(t))for(let j=0;j<96;j++)v[j]+=n*values[vocab.get(t)*96+j];
+ let norm=Math.hypot(...v);
+ for(let i of groups.get(source)){
+  let matches=[...freq.keys()].filter(t=>words[i].has(t));
+  if(matches.length)kw.push({i,score:matches.length,matches});
+  if(norm){let dot=0;for(let j=0;j<96;j++)dot+=v[j]*values[(terms.length+i)*96+j];
+  if(dot>0)lsa.push({i,score:dot/norm,matches})}
+ }
+ for(let a of [lsa,kw])a.sort((a,b)=>b.score-a.score||a.i-b.i);
+ return {lsa,kw,keys:[...freq.keys()]}
+}
+const $=s=>document.querySelector(s),doc=$('#doc'),q=$('#q'),mode=$('#mode');
+const local=['http://127.0.0.1:8765','http://localhost:8765'].includes(location.origin);
+$('#llm').disabled=!local;
+$('#hint').textContent=local?'Local answers require Ollama and qwen2.5:1.5b. Evidence mode runs in your browser.':'Standalone preview shows original passages. Run python server.py in the project folder for local LLM answers.';
+for(let s of [...groups.keys()].sort())doc.add(new Option(s,s));
+const dova=[...groups.keys()].find(s=>s.startsWith('DovaPharmaceuticalsInc_'));
+function retrieve(s,t){
+ const a=rank(s,t).lsa;
+ return a.length&&a[0].score>=.10?a.slice(0,3).map(({i,score})=>({...rows[i],ref:'P'+i,score:+score.toFixed(5)})):[]
+}
+function add(p,tag,str,cls=''){let x=document.createElement(tag);x.textContent=str;x.className=cls;p.append(x);return x}
+let current=null,seq=0;
+function clearView(){
+ seq++;current=null;$('#save').disabled=true;$('#ask').disabled=false;
+ $('#answer').textContent='Press Ask CiteLane to search this contract.';$('#evidence').replaceChildren()
+}
+function render(r){
+ current=r;$('#save').disabled=false;
+ const a=$('#answer'),e=$('#evidence');a.replaceChildren();e.replaceChildren();
+ let title={no_match:'Insufficient retrieval signal',excerpts:'Evidence only · No generated answer',insufficient:'Model found insufficient evidence',offline:'Local model unavailable',rejected:'Citation check failed',cited:'Model draft · Quotes matched'};
+ add(a,'small',title[r.status]);add(a,'p',r.question);
+ if(!r.evidence.length)add(a,'p','No sufficiently similar passage was found in this subset. Try another phrase. This does not establish that a clause is absent.');
+ if(r.status==='rejected')add(a,'p','The model draft was withheld. Inspect the original passages.');
+ if(r.status==='offline')add(a,'p','Check Ollama and the model installation. Showing retrieved text only.');
+ for(let c of r.claims){add(a,'p',c.answer);add(a,'blockquote',c.quote);add(a,'a','Read '+c.ref).href='#'+c.ref}
+ if(!r.claims.length&&r.evidence.length){add(a,'small','Closest passage · '+r.evidence[0].ref);add(a,'blockquote',r.evidence[0].text)}
+ for(let p of r.evidence){let b=add(e,'article','');b.id=p.ref;add(b,'span',p.ref+' / '+p.topic,'tag');add(b,'p',p.text);
+ add(b,'footer','Cosine '+p.score.toFixed(3)+' · ['+p.start+', '+p.end+')');add(b,'footer',p.source)}
+}
+async function ask(){
+ clearView();let id=seq,source=doc.value,question=q.value.trim();
+ if(!question)return;
+ let evidence=retrieve(source,question),r={source,question,evidence,claims:[],status:evidence.length?'excerpts':'no_match'};
+ if(local&&mode.value==='llm'&&evidence.length){
+ $('#ask').disabled=true;$('#answer').textContent='Checking the selected passages with the local model…';
+ try{let response=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source,question})});if(!response.ok)throw Error();r=await response.json()}catch{r.status='offline'}
+ }
+ if(id===seq){$('#ask').disabled=false;render(r)}
+}
+function sample(t){doc.value=dova;q.value=t;ask()}
+$('#audit').onclick=()=>sample('Who may examine financial statements?');
+$('#cap').onclick=()=>sample('Is there a cap on liability?');
+$('#miss').onclick=()=>sample('What is the CEO salary?');
+$('form').onsubmit=e=>{e.preventDefault();ask()};q.oninput=doc.onchange=mode.onchange=clearView;
+$('#save').onclick=()=>{if(!current)return;let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...current,credit:'CUAD v1, The Atticus Project, CC BY 4.0, normalized excerpts'},null,2)],{type:'application/json'}));a.download='citelane.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#audit').onclick()
+</script></html>

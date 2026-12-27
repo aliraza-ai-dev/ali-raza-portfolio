@@ -1,0 +1,30 @@
+{
+  "overlap": {
+    "contracts": 164,
+    "trials": 2292,
+    "top1": 1557,
+    "top3": 1725,
+    "mrr": 0.7144
+  },
+  "lsa": {
+    "contracts": 164,
+    "trials": 2292,
+    "top1": 1805,
+    "top3": 2112,
+    "mrr": 0.8559
+  },
+  "hybrid": {
+    "contracts": 164,
+    "trials": 2292,
+    "top1": 1560,
+    "top3": 1685,
+    "mrr": 0.7062
+  },
+  "context": {
+    "contracts": 164,
+    "trials": 2292,
+    "top1": 1710,
+    "top3": 1953,
+    "mrr": 0.7943
+  }
+}

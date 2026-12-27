@@ -495,6 +495,258 @@ export const PROJECTS = [
     },
   },
   {
+    "slug": "citelane",
+    "id": "citelane",
+    "folder": "citelane",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/citelane/result-main.svg",
+    "gallery": [
+      "/projects/citelane/result-main.svg"
+    ],
+    "title": "CiteLane | Contract RAG assistant",
+    "summary": "Inspect source passages in the web demo. Run the local Ollama app to generate drafts with citations and check each quote.",
+    "metrics": [
+      {
+        "label": "Context hits",
+        "value": "1,953"
+      },
+      {
+        "label": "Hit@3",
+        "value": "85.21%"
+      },
+      {
+        "label": "Tests",
+        "value": "11 passed"
+      }
+    ],
+    "tags": [
+      "RAG",
+      "Ollama",
+      "SQLite",
+      "Python API"
+    ],
+    "tools": [
+      "Python",
+      "RAG",
+      "Ollama",
+      "SQLite",
+      "Python API"
+    ],
+    "problem": "Can a reviewer trace each generated claim to the retrieved text?",
+    "solution": "Pass up to three excerpts to a local model. Withhold the entire draft if a reference is invalid or a quotation is missing from its cited passage.",
+    "processSteps": [
+      "Select one contract",
+      "Retrieve evidence",
+      "Validate references and quotes"
+    ],
+    "data": "2,788 selected passages from 432 CUAD contracts, covering six clause types. Adapted from The Atticus Project under CC BY 4.0.",
+    "results": "The context contained the expected topic in 1,953 of 2,292 trials. The cutoff lost 159 hits. Generation quality is unmeasured. Tests used a simulated model response.",
+    "auditSummary": {
+      "top_k": 3,
+      "score_gate": 0.1,
+      "trials": 2292,
+      "live_generation_evaluated": false
+    },
+    "sourceFiles": [
+      "retrieval.py",
+      "rag.py",
+      "server.py",
+      "test_app.py"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/contract-intelligence/CiteLane",
+      "demo": "/demos/citelane/"
+    }
+  },
+  {
+    "slug": "vectorlane",
+    "id": "vectorlane",
+    "folder": "vectorlane",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/vectorlane/result-main.svg",
+    "gallery": [
+      "/projects/vectorlane/result-main.svg"
+    ],
+    "title": "VectorLane | Semantic retrieval",
+    "summary": "Compare exact words with learned text patterns. Explore an audit question where vectors help and a liability question where they fail.",
+    "metrics": [
+      {
+        "label": "Dimensions",
+        "value": "96"
+      },
+      {
+        "label": "Hit@1",
+        "value": "78.75%"
+      },
+      {
+        "label": "Hit@3",
+        "value": "92.15%"
+      }
+    ],
+    "tags": [
+      "LSA",
+      "SQLite",
+      "Cosine similarity"
+    ],
+    "tools": [
+      "Python",
+      "LSA",
+      "SQLite",
+      "Cosine similarity"
+    ],
+    "problem": "Can a passage rank first even if it shares no keywords with the question?",
+    "solution": "Project TF-IDF features into 96 dimensions with truncated SVD. Rank normalized vectors by cosine similarity within the selected contract.",
+    "processSteps": [
+      "Fit word features",
+      "Store passage vectors",
+      "Compare paired rankings"
+    ],
+    "data": "2,788 selected passages from 432 CUAD contracts, covering six clause types. Adapted from The Atticus Project under CC BY 4.0.",
+    "results": "Across 2,292 topic trials, LSA gained 364 first hits and lost 116 versus keyword overlap. The same 18 prompts recur across documents.",
+    "auditSummary": {
+      "first_hits": 1805,
+      "net_gain": 248,
+      "trials": 2292
+    },
+    "sourceFiles": [
+      "vectors.py",
+      "run.py",
+      "benchmark.py"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/contract-intelligence/VectorLane",
+      "demo": "/demos/vectorlane/"
+    }
+  },
+  {
+    "slug": "evidencelane",
+    "id": "evidencelane",
+    "folder": "evidencelane",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/evidencelane/result-main.svg",
+    "gallery": [
+      "/projects/evidencelane/result-main.svg"
+    ],
+    "title": "EvidenceLane | Contract search",
+    "summary": "Search one contract at a time and compare keyword overlap with BM25 using the same questions.",
+    "metrics": [
+      {
+        "label": "Trials",
+        "value": "2,292"
+      },
+      {
+        "label": "Hit@1",
+        "value": "67.93%"
+      },
+      {
+        "label": "MRR",
+        "value": "0.7144"
+      }
+    ],
+    "tags": [
+      "BM25",
+      "NLP",
+      "Search ranking"
+    ],
+    "tools": [
+      "Python",
+      "BM25",
+      "NLP",
+      "Search ranking"
+    ],
+    "problem": "Which lexical search method brings the right topic to the top?",
+    "solution": "Rank excerpts within one contract and compare the first relevant position for 18 question templates across 164 eligible contracts.",
+    "processSteps": [
+      "Tokenize the question",
+      "Rank contract passages",
+      "Compare topic matches"
+    ],
+    "data": "2,788 selected passages from 432 CUAD contracts, covering six clause types. Adapted from The Atticus Project under CC BY 4.0.",
+    "results": "Overlap returned the right topic first in 1,557 trials versus 1,500 for BM25. A topic match does not guarantee an answer.",
+    "auditSummary": {
+      "templates": 18,
+      "contracts": 164,
+      "trials": 2292
+    },
+    "sourceFiles": [
+      "search.py",
+      "evaluate.py",
+      "test_search.py"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/contract-intelligence/EvidenceLane",
+      "demo": "/demos/evidencelane/"
+    }
+  },
+  {
+    "slug": "clausedesk",
+    "id": "clausedesk",
+    "folder": "clausedesk",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/clausedesk/result-main.svg",
+    "gallery": [
+      "/projects/clausedesk/result-main.svg"
+    ],
+    "title": "ClauseDesk | Contract classification",
+    "summary": "Classify a clause into six topics and see which predictions a reviewer should check first.",
+    "metrics": [
+      {
+        "label": "Test passages",
+        "value": "539"
+      },
+      {
+        "label": "Macro F1",
+        "value": "96.05%"
+      },
+      {
+        "label": "Flagged",
+        "value": "67"
+      }
+    ],
+    "tags": [
+      "TF-IDF",
+      "Linear SVM",
+      "FastAPI"
+    ],
+    "tools": [
+      "Python",
+      "TF-IDF",
+      "Linear SVM",
+      "FastAPI"
+    ],
+    "problem": "Can a review queue catch errors without checking every prediction?",
+    "solution": "Compare three classifiers on contracts held apart by source. Use the gap between the two strongest SVM scores to flag uncertain cases.",
+    "processSteps": [
+      "Split by contract",
+      "Compare validation scores",
+      "Inspect flagged predictions"
+    ],
+    "data": "2,788 selected passages from 432 CUAD contracts, covering six clause types. Adapted from The Atticus Project under CC BY 4.0.",
+    "results": "The classifier got 525 of 539 test passages right. Review caught 12 of 14 errors but also included 55 correct predictions.",
+    "auditSummary": {
+      "test_contracts": 87,
+      "missed_errors": 2,
+      "reviewed": 67
+    },
+    "sourceFiles": [
+      "engine.py",
+      "api.py",
+      "test_project.py"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/contract-intelligence/ClauseDesk",
+      "demo": "/demos/clausedesk/"
+    }
+  },
+  {
     slug: 'stocksense', id: 'stocksense', folder: 'stocksense',
     category: 'Machine Learning', year: '2026', featured: true,
     previewImage: '/projects/stocksense/result-main.png', gallery: imgList('stocksense'),

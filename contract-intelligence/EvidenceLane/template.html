@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EvidenceLane · Contract search</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#162e35;font:15px/1.55 system-ui}header{background:#102f37;color:white}main,nav{width:min(1120px,92%);margin:auto}nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}nav{padding:20px 0}b.logo{font: bold 23px Georgia}i{color:#bcdf83}small,label,.tag{font: bold 11px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}h1{font:normal clamp(34px,5vw,56px) Georgia;margin:32px 0 9px;letter-spacing:-1px}p{margin:8px 0 18px}.box,article{background:white;border:1px solid #d3dcd7;border-radius:13px;padding:22px;margin:14px 0}select,input,button{font:inherit;max-width:100%;min-width:0;border:1px solid #c9d4d0;border-radius:8px;padding:11px;color:inherit;background:white}select,input{width:100%;margin:5px 0 13px}button{cursor:pointer;font-weight:600}button:hover{background:#d7efad;color:#123}button.go{background:#135c54;color:white;padding:12px 24px}.grid{display:grid;grid-template-columns:3fr 1fr;gap:15px}.ask{display:flex;align-items:center;gap:9px;margin-bottom:10px}.ask input{margin:0}.chips button{margin:5px 4px 0 0;font-size:13px;padding:6px 11px;border-radius:24px}.tag,mark{background:#def3b9;padding:3px 7px;border-radius:4px}mark{padding:1px 2px}.tag{color:#235234}section{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}aside{background:#143d43;color:white;border-radius:13px;padding:22px;align-self:start;margin-top:14px}aside strong{display:block;color:#c9ed99;font:34px Georgia;margin:20px 0 4px}aside p{font-size:14px}article p{font:19px/1.6 Georgia;white-space:pre-wrap}article,footer{overflow-wrap:anywhere}footer{font:12px/1.65 monospace;color:#46636a;border-top:1px solid #dde5df;padding:12px 0}a{color:inherit}h2{font:26px Georgia;margin:8px 0}#results{max-height:780px;overflow:auto}button:disabled{opacity:.5} @media(max-width:740px){section,.grid{display:block}.box,article{padding:14px}.ask{display:block}.go{width:100%;margin-top:8px}#results{max-height:none}nav small{font-size:10px}}
+</style>
+<header><nav><b class=logo><i>◫</i> EvidenceLane</b><small>08 / Ali Raza · Offline</small></nav></header>
+<main><h1>Find the supporting clause.</h1><p>Search 2,788 selected passages across 432 contracts. Each search stays within one document.</p>
+<form class=box><div class=grid><div><label for=doc>01 / Contract</label><select id=doc></select></div><div><label for=mode>02 / Ranking</label><select id=mode><option value=overlap>Keyword overlap</option><option value=bm25>BM25</option></select></div></div>
+<div class=ask><input id=q aria-label="Question" maxlength=500 value="Who can audit the records?" placeholder="Ask in English"><button class=go>Search →</button></div><div class=chips></div></form>
+<section><div><div class=row><h2 id=count aria-live=polite></h2><button id=save>Export evidence ↓</button></div><div id=results></div></div>
+<aside><small>Ranking benchmark</small><strong id=rate></strong>first result on topic<p id=measure></p><hr><p>18 example questions repeated across 164 contracts. Topic relevance only. Scores are ranking signals, not probabilities.</p><p>Check the source before relying on a match. Only six topics are indexed. A missing result does not prove a clause is absent.</p></aside></section>
+<footer>Excerpts adapted from <a href="https://huggingface.co/datasets/theatticusproject/cuad">CUAD v1 · The Atticus Project</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Original character offsets, end exclusive. Whitespace normalized. For research only.</footer></main>
+<script>
+const {rows,stop,questions}=PAYLOAD;
+const $=s=>document.querySelector(s),doc=$('#doc'),q=$('#q'),mode=$('#mode'),out=$('#results');
+const tok=s=>(s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(t=>!stop.includes(t));
+let df=new Map(),total=0,groups=new Map(),data=[];
+rows.forEach((r,i)=>{let c=new Map(),ts=tok(r.text);for(let t of ts)c.set(t,(c.get(t)||0)+1);for(let t of c.keys())df.set(t,(df.get(t)||0)+1);total+=ts.length;data.push([c,ts.length]);if(!groups.has(r.source))groups.set(r.source,[]);groups.get(r.source).push(i)});
+for(let s of [...groups.keys()].sort()){doc.add(new Option(s,s));if(s.startsWith('UpjohnInc_')&&groups.get(s).length===38)doc.value=s}
+function rank(source,query,m){
+let terms=[...new Set(tok(query))],hits=[];
+for(let i of groups.get(source)){let [c,n]=data[i],norm=1.2*(.25+.75*n/(total/rows.length)),score=0;
+for(let t of terms)if(c.has(t)){let f=c.get(t),d=df.get(t);score+=m==='overlap'?1:Math.log(1+(rows.length-d+.5)/(d+.5))*2.2*f/(f+norm)}
+if(score)hits.push({i,score})}
+return hits.sort((a,b)=>b.score-a.score)}
+let bundle;
+function el(parent,tag,text,cls=''){let x=document.createElement(tag);x.textContent=text;x.className=cls;parent.append(x);return x}
+function show(){
+let hits=rank(doc.value,q.value,mode.value),terms=tok(q.value),basic=mode.value==='overlap';
+bundle={source:doc.value,query:q.value,method:mode.value,attribution:'CUAD v1, The Atticus Project, CC BY 4.0, normalized excerpts',results:hits.map(h=>({...rows[h.i],score:h.score}))};
+out.replaceChildren();$('#count').textContent=hits.length+' matches · '+groups.get(doc.value).length+' indexed';$('#save').disabled=!hits.length;
+$('#rate').textContent=basic?'67.9%':'65.4%';$('#measure').textContent=(basic?'1,557':'1,500')+' of 2,292 trials. Top three included the topic in '+(basic?'1,725':'1,711')+' trials.';
+if(!hits.length)el(out,'article','No matching terms. Try another phrase or choose a different contract.');
+hits.forEach(({i,score},j)=>{let r=rows[i],a=el(out,'article',''),head=el(a,'div','','row');el(head,'span',(j+1)+' / '+r.topic,'tag');el(head,'small','Score '+score.toFixed(2));let p=el(a,'p','');for(let word of r.text.split(/([a-zA-Z0-9]+)/))if(terms.includes(word.toLowerCase()))el(p,'mark',word);else p.append(word);
+el(a,'footer',r.source+' · ['+r.start+', '+r.end+')')})}
+for(let query of questions){let b=el($('.chips'),'button',query);b.type='button';b.onclick=()=>{q.value=query;show()}}
+$('form').onsubmit=e=>{e.preventDefault();show()};doc.onchange=mode.onchange=show;q.oninput=show;
+$('#save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'}));a.download='evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};show()
+</script></html>
