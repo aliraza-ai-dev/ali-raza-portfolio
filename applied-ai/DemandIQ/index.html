@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DemandIQ</title><style>:root{--bg:#f4f6fb;--ink:#172448;--brand:#354cc8;--on:white;--muted:#596485;--paper:white;--rule:#d7def0;--soft:#e9ecff;--rad:22px;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}main{max-width:1250px;margin:auto;padding:0 4% 56px}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding:26px 0;border-bottom:1px solid var(--rule);margin-bottom:32px}
+strong{font-size:24px;letter-spacing:-1px}b.logo{display:inline-block;width:27px;height:27px;background:var(--brand);margin-right:10px;vertical-align:middle;transform:rotate(45deg);border-radius:50% 10%}
+small,label,.caps{font:600 12px/1.5 monospace;text-transform:uppercase;letter-spacing:1px}small{color:var(--muted)}h1{letter-spacing:-1.8px;line-height:1.14;font-size:clamp(32px,4vw,50px);margin:9px 0 20px}h2{font-size:21px;letter-spacing:-.5px;margin:6px 0 15px}p{color:var(--muted);margin:6px 0 20px;font-size:15px}
+section,aside,.card{padding:26px;border:1px solid var(--rule);background:var(--paper);border-radius:var(--rad);min-width:0}
+.grid{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start}.stack{display:grid;gap:18px;min-width:0}
+label{display:block;margin:0 0 18px}input,select,textarea,button{font:inherit;color:inherit;background:var(--paper);border-radius:8px;border:1px solid var(--rule);padding:12px;max-width:100%}
+input,select,textarea{font:16px/1.5 Arial,sans-serif;width:100%;display:block;margin-top:7px;accent-color:var(--brand)}button{cursor:pointer;font-size:14px;font-weight:bold}button:hover{filter:brightness(.91)}button.primary{color:var(--on);background:var(--brand);border:none;padding:15px 21px}button:disabled{opacity:.55}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:15px 7px;border-bottom:1px solid var(--rule)}th{font-size:12px;color:var(--muted)}.scroll{overflow:auto}em{font:600 13px Arial;background:var(--soft);color:var(--brand);padding:7px 11px;border-radius:24px;display:inline-block}output{display:block;font-size:38px;font-weight:bold;letter-spacing:-1px}footer{margin-top:28px;color:var(--muted);font-size:13px}#error:not(:empty){margin:12px 0;padding:12px;background:#ffe6dc;color:#962d11;border-radius:8px}a{color:inherit}svg{display:block;width:100%}input[type=range]{padding:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr!important}section,aside,.card{padding:17px}header{margin-bottom:16px}.line{gap:10px}main{padding:0 4% 32px}h1{font-size:33px}}
+[hidden]{display:none!important}summary{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+.grid{grid-template-columns:2.3fr 1fr}aside{background:#203278;color:white}aside p,aside small{color:#d7defd}aside input{color:#192149}output{font-size:48px}header b.logo{border-radius:15px 2px}#chart{margin-top:18px}h1{font-weight:500}.key{color:#217a71}#range{font-size:23px;letter-spacing:0}.band{color:#5769b1}.detail{background:#eff3ff;padding:14px;border-radius:9px;margin-top:16px}.detail b{font-size:16px}#results{margin-bottom:16px}#results output{font-size:clamp(26px,3vw,42px)}#results #range{font-size:23px}#results aside{align-self:stretch}#results section{min-width:0}#results #chart{margin-top:5px}#review{margin:12px 0}#review summary{cursor:pointer;color:#3046a1;font-weight:bold}#review div{overflow:auto}#review table{min-width:470px}#review button{padding:6px}#review th{white-space:nowrap}#review td{padding:9px 6px}#review tr.active{background:#edf2ff}#risk{color:white;font-size:15px}#stock{width:100%}#results aside label{color:white}#chart text{font-size:15px}#cap{font-weight:600}</style></head><body><main><header><strong><b class="logo"></b>DemandIQ</strong><small>Simulated store sales · Rolling backtest</small><button onclick="exportResult()">Export JSON ↓</button></header>
+<div id="error" role="alert"></div><div class="line"><h1>Tomorrow’s order</h1><div><select aria-label="Store" id="store" onchange="refresh()"><option>Riyadh</option><option>Lahore</option><option>Doha</option><option>Jeddah</option></select> <select aria-label="Category" id="category" onchange="refresh()"><option>Coffee</option><option>Tea</option><option>Juice</option></select></div></div>
+<div class="grid" id="results"><section><small>56 days of one-day predictions</small><h2 id="title"></h2><span class="key">● Observed sales</span>　<span style="color:#354cc8">● Forecast</span>　<span class="band">▰ Estimated range</span><svg id="chart" viewBox="0 0 700 320" role="img" aria-label="Sales versus forecast, units by day"></svg><div class="line"><div>Boosting WAPE<output id="error1"></output></div><div>Last week WAPE<output id="error2"></output></div></div><div class="detail"><b id="cap"></b><p id="checks"></p></div></section>
+<aside><small>Suggested order</small><output id="order"></output><p id="why"></p><label>Current stock<input type="number" min="0" max="100000000" required id="stock" value="45" onchange="refresh()"></label><label>Extra buffer · <span id="pct"></span><input type="range" min="0" max="50" value="10" id="buffer" oninput="refresh()"></label><p id="target"></p><small>Tomorrow’s estimated range</small><output id="range"></output><p id="risk"></p><button style="color:#203278" onclick="exportResult()">Export scenario</button></aside></div>
+<section id="review"><details open><summary>Compare 12 simulated series · Select a store to inspect it</summary><div><table><thead><tr><th>Store / category</th><th>Forecast</th><th>Model WAPE</th><th>Last week</th><th>In range</th></tr></thead><tbody id="compare"></tbody></table></div></details></section><footer>Each prediction uses sales through the previous day. Fictional stores and products. The suggested quantity assumes immediate replenishment. &nbsp; · &nbsp; <a href="/docs">API docs</a></footer></main>
+<script>const comparison=[{"store": "Riyadh", "category": "Coffee", "tomorrow": 103.1, "wape": 8.81, "seasonal": 15.51, "mae": 7.77, "covered": 53, "units": 69}, {"store": "Riyadh", "category": "Tea", "tomorrow": 93.8, "wape": 11.09, "seasonal": 15.45, "mae": 9.81, "covered": 50, "units": 59}, {"store": "Riyadh", "category": "Juice", "tomorrow": 90.9, "wape": 9.92, "seasonal": 13.94, "mae": 8.76, "covered": 53, "units": 55}, {"store": "Lahore", "category": "Coffee", "tomorrow": 109.3, "wape": 9.81, "seasonal": 13.08, "mae": 9.67, "covered": 53, "units": 76}, {"store": "Lahore", "category": "Tea", "tomorrow": 97.1, "wape": 9.52, "seasonal": 11.93, "mae": 9.2, "covered": 50, "units": 62}, {"store": "Lahore", "category": "Juice", "tomorrow": 112.2, "wape": 9.8, "seasonal": 15.17, "mae": 9.49, "covered": 52, "units": 79}, {"store": "Doha", "category": "Coffee", "tomorrow": 113.0, "wape": 8.95, "seasonal": 12.78, "mae": 9.43, "covered": 52, "units": 80}, {"store": "Doha", "category": "Tea", "tomorrow": 114.0, "wape": 8.65, "seasonal": 10.87, "mae": 9.33, "covered": 51, "units": 81}, {"store": "Doha", "category": "Juice", "tomorrow": 114.4, "wape": 9.69, "seasonal": 14.35, "mae": 10.19, "covered": 54, "units": 81}, {"store": "Jeddah", "category": "Coffee", "tomorrow": 122.6, "wape": 7.27, "seasonal": 12.38, "mae": 8.54, "covered": 54, "units": 90}, {"store": "Jeddah", "category": "Tea", "tomorrow": 122.6, "wape": 7.16, "seasonal": 10.89, "mae": 8.47, "covered": 54, "units": 90}, {"store": "Jeddah", "category": "Juice", "tomorrow": 122.7, "wape": 7.37, "seasonal": 13.3, "mae": 8.36, "covered": 52, "units": 91}];
+const $=id=>document.getElementById(id), val=id=>$(id).value
+const show=(id,value)=>$(id).textContent=value
+const money=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:2})
+function exportResult(){
+ if(!last)return
+ let a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}))
+ a.download=document.title+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),500)
+}
+async function call(path,body,raw=false){
+ let res=await fetch(path,{method:'POST',headers:{'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?body:JSON.stringify(body)})
+ let json=await res.json()
+ if(!res.ok)throw Error(json.detail)
+ return json
+}
+let last,serial=0
+async function refresh(){
+ const ticket=++serial;last=null
+ if(!$('stock').checkValidity()){show('error','Enter whole stock units. Showing previous results.');return}
+ show('error','')
+ try{
+   let result=await call('/run',payload())
+   if(ticket!==serial)return
+   render(result)
+   last=result
+   $('results').hidden=false
+ }catch(err){if(ticket===serial){last=null;$('results').hidden=true;show('error',err.message)}}
+}
+
+const payload=()=>({store:val('store'),category:val('category'),buffer:+val('buffer'),stock:+val('stock')})
+function render(d){
+ show('title',val('store')+'  /  '+val('category'));show('order',d.units+' units');show('why','Next day forecast · '+d.tomorrow);show('target','Target stock · '+d.target+' units');show('pct',val('buffer')+'%')
+ show('error1',d.wape+'%');show('error2',d.seasonal+'%')
+ show('range',d.interval.join(' – '))
+ show('cap', (d.seasonal-d.wape).toFixed(2)+' percentage points lower WAPE than last week')
+ show('checks','Mean absolute error: '+d.mae+' units · Actual sales inside the range: '+d.covered+' of 56 days. The range uses past errors and can miss future demand.')
+ show('risk',Math.max(d.stock,d.target)<d.interval[1]?'Planned stock is below the upper estimate. Increase the buffer to explore larger orders.':'Planned stock reaches the upper estimate. Higher stock can mean more leftovers.')
+ $('compare').innerHTML=comparison.map((r,i)=>'<tr class="'+(r.store===val('store')&&r.category===val('category')?'active':'')+'"><td><button onclick="choose('+i+')">'+r.store+' / '+r.category+'</button></td><td>'+r.tomorrow+'</td><td>'+r.wape+'%</td><td>'+r.seasonal+'%</td><td>'+r.covered+'/56</td></tr>').join('')
+ let cap=Math.ceil(Math.max(...d.upper,...d.actual)/40)*40
+ const path=(arr,col)=>'<polyline points="'+arr.map((y,i)=>[52+i*11.45,268-y/cap*240].join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="3.4" stroke-linejoin="round"/>'
+ const coords=arr=>arr.map((y,i)=>[52+i*11.45,268-y/cap*240].join(','))
+ const ribbon='<polygon fill="#dfe6ff" points="'+coords(d.upper).concat(coords(d.lower).reverse()).join(' ')+'"/>'
+ $('chart').innerHTML=ribbon+[0,1,2,3,4].map(i=>`<path d="M52 ${268-60*i}h632" stroke="#d9deec"/><text x="6" y="${275-i*60}" fill="#596485">${cap*i/4}</text>`).join('')+path(d.actual,'#218978')+path(d.forecast,'#354cc8')+'<text x="52" y="303">Day 310</text><text x="615" y="303">Day 365</text>'
+}
+function choose(i){$('store').value=comparison[i].store;$('category').value=comparison[i].category;refresh()}
+$('stock').oninput=()=>{last=null;serial++;if($('stock').checkValidity()){refresh()}else{show('error','Check current stock. Showing previous results.')}}
+
+refresh()</script></body></html>

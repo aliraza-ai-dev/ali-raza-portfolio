@@ -495,6 +495,337 @@ export const PROJECTS = [
     },
   },
   {
+    "slug": "procureflow",
+    "id": "procureflow",
+    "folder": "procureflow",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/procureflow/result-main.svg",
+    "gallery": [
+      "/projects/procureflow/result-main.svg"
+    ],
+    "title": "ProcureFlow | Supplier selection and delivery risk",
+    "summary": "Compare four quotes under a budget and deadline. See why the cheapest supplier fails and how stock pressure changes delivery risk.",
+    "metrics": [
+      {
+        "label": "Quotes",
+        "value": "4"
+      },
+      {
+        "label": "Recall",
+        "value": "81.7%"
+      },
+      {
+        "label": "Precision",
+        "value": "43.3%"
+      }
+    ],
+    "tags": [
+      "Python",
+      "Logistic regression",
+      "TF-IDF",
+      "FastAPI"
+    ],
+    "tools": [
+      "Python",
+      "Logistic regression",
+      "TF-IDF",
+      "FastAPI"
+    ],
+    "problem": "Can a buyer find the cheapest eligible supplier and identify orders that need closer review?",
+    "solution": "Match a request to the product catalog, reject infeasible quotes and rank the remaining offers by landed cost. A separate classifier flags potential delays against the supplier’s own promise.",
+    "processSteps": [
+      "Match the requested item",
+      "Check quantity, lead time, cost and rating",
+      "Review late-delivery risk"
+    ],
+    "data": "6,000 synthetic orders and four fictional suppliers. The browser uses keyword matching. The Python service uses character TF-IDF.",
+    "results": "Dune Parts met the five-day deadline at SAR 15,000. On 1,200 simulated test orders the classifier caught 250 of 306 delays and raised 327 false alarms. No orders are placed.",
+    "auditSummary": {
+      "cutoff": 0.22,
+      "misses": 56,
+      "false_alarms": 327
+    },
+    "sourceFiles": [
+      "api.py",
+      "engine.py",
+      "export_demo.py",
+      "risk.py",
+      "test_app.py",
+      "ProcureFlow.ipynb"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/applied-ai/ProcureFlow",
+      "demo": "/demos/procureflow/"
+    }
+  },
+  {
+    "slug": "docuarabia",
+    "id": "docuarabia",
+    "folder": "docuarabia",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/docuarabia/result-main.svg",
+    "gallery": [
+      "/projects/docuarabia/result-main.svg"
+    ],
+    "title": "DocuArabia | Arabic and English invoice review",
+    "summary": "Trace amounts to their source lines, check the arithmetic and review suggested labels without changing the original invoice.",
+    "metrics": [
+      {
+        "label": "Fields",
+        "value": "4"
+      },
+      {
+        "label": "Label probes",
+        "value": "24"
+      },
+      {
+        "label": "Correct hints",
+        "value": "13"
+      }
+    ],
+    "tags": [
+      "Python",
+      "NLP",
+      "Tesseract",
+      "FastAPI"
+    ],
+    "tools": [
+      "Python",
+      "NLP",
+      "Tesseract",
+      "FastAPI"
+    ],
+    "problem": "How can a reviewer spot inconsistent invoice totals without silently filling missing amounts?",
+    "solution": "Normalize Arabic, Persian and Western digits. Match known fields exactly and suggest unfamiliar labels with a nearest-neighbor classifier using character pairs.",
+    "processSteps": [
+      "Normalize digits",
+      "Match labels to source lines",
+      "Reconcile the amounts and flag exceptions"
+    ],
+    "data": "Fictional invoices and 24 hand-written test labels. The web demo accepts text. The local API supports optional Tesseract OCR.",
+    "results": "The classifier correctly suggested 13 of 16 relevant labels and rejected eight unrelated labels. Three labels were missed. OCR was checked on one English image. Arabic scans remain unverified.",
+    "auditSummary": {
+      "missed_labels": 3,
+      "similarity_cutoff": 0.75,
+      "margin": 0.1
+    },
+    "sourceFiles": [
+      "api.py",
+      "benchmark.py",
+      "engine.py",
+      "labels.py",
+      "test_app.py",
+      "DocuArabia.ipynb"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/applied-ai/DocuArabia",
+      "demo": "/demos/docuarabia/"
+    }
+  },
+  {
+    "slug": "visionguard",
+    "id": "visionguard",
+    "folder": "visionguard",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/visionguard/result-main.svg",
+    "gallery": [
+      "/projects/visionguard/result-main.svg"
+    ],
+    "title": "VisionGuard | Restricted zone monitoring",
+    "summary": "Move a zone boundary and compare an isolated detection with sustained activity over eight frames.",
+    "metrics": [
+      {
+        "label": "Test clips",
+        "value": "1,200"
+      },
+      {
+        "label": "Recall",
+        "value": "95.5%"
+      },
+      {
+        "label": "Precision",
+        "value": "78.4%"
+      }
+    ],
+    "tags": [
+      "Python",
+      "Computer vision",
+      "Logistic regression",
+      "FastAPI"
+    ],
+    "tools": [
+      "Python",
+      "Computer vision",
+      "Logistic regression",
+      "FastAPI"
+    ],
+    "problem": "How many unnecessary reviews can a sequence model avoid compared with flagging every single detection?",
+    "solution": "Use the bottom midpoint of each box to estimate zone occupancy. Summarize eight scores by peak, mean, hit count and adjacent pairs, then classify the clip.",
+    "processSteps": [
+      "Map boxes to the floor zone",
+      "Summarize eight successive frames",
+      "Compare two rules and a logistic model"
+    ],
+    "data": "6,000 simulated clips across training, validation and test. The offline scenes use scripted detections. The optional image endpoint requires separate detector weights.",
+    "results": "The model flagged 404 of 423 sustained entries and raised 111 false alarms, compared with 424 false alarms for the any-hit rule. Recall fell to 78.6% under higher simulated dropout. This is an educational prototype.",
+    "auditSummary": {
+      "threshold": 0.25,
+      "misses": 19,
+      "real_camera_evaluation": false
+    },
+    "sourceFiles": [
+      "api.py",
+      "clips.py",
+      "engine.py",
+      "export_demo.py",
+      "test_app.py",
+      "VisionGuard.ipynb"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/applied-ai/VisionGuard",
+      "demo": "/demos/visionguard/"
+    }
+  },
+  {
+    "slug": "demandiq",
+    "id": "demandiq",
+    "folder": "demandiq",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/demandiq/result-main.svg",
+    "gallery": [
+      "/projects/demandiq/result-main.svg"
+    ],
+    "title": "DemandIQ | Next-day demand forecasting",
+    "summary": "Explore a 56-day backtest across 12 store and product combinations. Adjust stock and buffer to turn a sales forecast into an order quantity.",
+    "metrics": [
+      {
+        "label": "Series",
+        "value": "12"
+      },
+      {
+        "label": "Model WAPE",
+        "value": "8.81%"
+      },
+      {
+        "label": "Baseline WAPE",
+        "value": "15.51%"
+      }
+    ],
+    "tags": [
+      "Python",
+      "Forecasting",
+      "Gradient boosting",
+      "FastAPI"
+    ],
+    "tools": [
+      "Python",
+      "Forecasting",
+      "Gradient boosting",
+      "FastAPI"
+    ],
+    "problem": "How much should a store replenish tomorrow, and how far could actual demand differ from the forecast?",
+    "solution": "Fit boosted trees on historical sales, compare against the same weekday last week and estimate a range using the previous 28 absolute errors.",
+    "processSteps": [
+      "Create lagged sales features",
+      "Backtest in time order",
+      "Subtract current stock from the buffered target"
+    ],
+    "data": "4,380 synthetic daily observations. The dashboard uses precomputed forecasts. The Python runner also accepts 365 consecutive days of sales in CSV format.",
+    "results": "For Riyadh coffee, WAPE was 8.81% versus 15.51% for the weekly baseline. A forecast of 103.1 units, a 10% buffer and 45 units in stock gave a suggested order of 69.",
+    "auditSummary": {
+      "range_hits": 628,
+      "test_days": 672,
+      "horizon_days": 1
+    },
+    "sourceFiles": [
+      "api.py",
+      "benchmark.py",
+      "engine.py",
+      "export_demo.py",
+      "sales.py",
+      "test_app.py",
+      "DemandIQ.ipynb"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/applied-ai/DemandIQ",
+      "demo": "/demos/demandiq/"
+    }
+  },
+  {
+    "slug": "modelops",
+    "id": "modelops",
+    "folder": "modelops",
+    "category": "Machine Learning",
+    "year": "2026",
+    "featured": true,
+    "previewImage": "/projects/modelops/result-main.svg",
+    "gallery": [
+      "/projects/modelops/result-main.svg"
+    ],
+    "title": "ModelOps | Model monitoring and release checks",
+    "summary": "Replay eight audit batches from a hydraulic test rig. See why perfect validation recall still led to a release hold.",
+    "metrics": [
+      {
+        "label": "Cycles",
+        "value": "2,205"
+      },
+      {
+        "label": "Audit recall",
+        "value": "67.68%"
+      },
+      {
+        "label": "Decision",
+        "value": "Hold"
+      }
+    ],
+    "tags": [
+      "Python",
+      "MLOps",
+      "Random forest",
+      "FastAPI"
+    ],
+    "tools": [
+      "Python",
+      "MLOps",
+      "Random forest",
+      "FastAPI"
+    ],
+    "problem": "Will a leakage classifier transfer to another operating condition, and what can we measure before labels arrive?",
+    "solution": "Compare three random forests on separate cooler settings. Check validation and audit recall alongside shifts in the ten sensor inputs.",
+    "processSteps": [
+      "Train on one operating condition",
+      "Replay labeled and unlabeled batches",
+      "Apply recall and input shift checks"
+    ],
+    "data": "UCI Condition Monitoring of Hydraulic Systems. The included data summarizes laboratory cycles. Attribution and CC BY 4.0 license details are in the repository.",
+    "results": "The depth-five forest detected 222 of 328 audit leaks after perfect validation recall. Temperature shifted by 6.771 training standard deviations. The local gate blocked release even at a 65% recall floor.",
+    "auditSummary": {
+      "missed_leaks": 106,
+      "audit_cycles": 741,
+      "shift_limit": 2
+    },
+    "sourceFiles": [
+      "api.py",
+      "engine.py",
+      "export_demo.py",
+      "monitor.py",
+      "test_app.py",
+      "ModelOps.ipynb"
+    ],
+    "links": {
+      "github": "https://github.com/aliraza-ai-dev/ali-raza-portfolio/tree/main/applied-ai/ModelOps",
+      "demo": "/demos/modelops/"
+    }
+  },
+  {
     "slug": "citelane",
     "id": "citelane",
     "folder": "citelane",

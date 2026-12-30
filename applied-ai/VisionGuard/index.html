@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionGuard</title><style>:root{--bg:#101519;--ink:#eef3f4;--brand:#ffbd52;--on:#171613;--muted:#a0afb7;--paper:#192126;--rule:#34424a;--soft:#3d3022;--rad:10px;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}main{max-width:1250px;margin:auto;padding:0 4% 56px}
+header,.line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header{padding:26px 0;border-bottom:1px solid var(--rule);margin-bottom:32px}
+strong{font-size:24px;letter-spacing:-1px}b.logo{display:inline-block;width:27px;height:27px;background:var(--brand);margin-right:10px;vertical-align:middle;transform:rotate(45deg);border-radius:50% 10%}
+small,label,.caps{font:600 12px/1.5 monospace;text-transform:uppercase;letter-spacing:1px}small{color:var(--muted)}h1{letter-spacing:-1.8px;line-height:1.14;font-size:clamp(32px,4vw,50px);margin:9px 0 20px}h2{font-size:21px;letter-spacing:-.5px;margin:6px 0 15px}p{color:var(--muted);margin:6px 0 20px;font-size:15px}
+section,aside,.card{padding:26px;border:1px solid var(--rule);background:var(--paper);border-radius:var(--rad);min-width:0}
+.grid{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start}.stack{display:grid;gap:18px;min-width:0}
+label{display:block;margin:0 0 18px}input,select,textarea,button{font:inherit;color:inherit;background:var(--paper);border-radius:8px;border:1px solid var(--rule);padding:12px;max-width:100%}
+input,select,textarea{font:16px/1.5 Arial,sans-serif;width:100%;display:block;margin-top:7px;accent-color:var(--brand)}button{cursor:pointer;font-size:14px;font-weight:bold}button:hover{filter:brightness(.91)}button.primary{color:var(--on);background:var(--brand);border:none;padding:15px 21px}button:disabled{opacity:.55}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}td,th{padding:15px 7px;border-bottom:1px solid var(--rule)}th{font-size:12px;color:var(--muted)}.scroll{overflow:auto}em{font:600 13px Arial;background:var(--soft);color:var(--brand);padding:7px 11px;border-radius:24px;display:inline-block}output{display:block;font-size:38px;font-weight:bold;letter-spacing:-1px}footer{margin-top:28px;color:var(--muted);font-size:13px}#error:not(:empty){margin:12px 0;padding:12px;background:#ffe6dc;color:#962d11;border-radius:8px}a{color:inherit}svg{display:block;width:100%}input[type=range]{padding:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr!important}section,aside,.card{padding:17px}header{margin-bottom:16px}.line{gap:10px}main{padding:0 4% 32px}h1{font-size:33px}}
+[hidden]{display:none!important}summary{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+.grid{grid-template-columns:2.15fr 1fr}section{padding:12px}canvas{width:100%;display:block;border-radius:7px;background:#27323a}header,h1,button,output{font-family:monospace}h1{font-size:33px}output{color:#ffbd52}b.logo{border-radius:3px;background:none;border:5px solid var(--brand)}#counts{padding:9px 12px}#lab{margin-top:24px;border-top:3px solid var(--brand)}#bars{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:20px 0}#bars label{margin:0;text-align:center;min-width:0;background:#101519;padding:12px 2px;border-radius:8px}#bars input{appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;height:105px;width:24px;margin:10px auto;padding:0}#bars b{display:block;font-size:14px;color:#ffbd52}#risk{font-size:26px}#presets{display:flex;flex-wrap:wrap;gap:6px}#presets button{font-size:13px}#lab p{max-width:800px}#lab h2{margin-top:10px}</style></head><body><main><header><strong><b class="logo"></b>VisionGuard</strong><small>Local review · No live camera</small><button onclick="exportResult()">Export JSON ↓</button></header>
+<div id="error" role="alert"></div><div class="line"><h1>Restricted area review</h1><em id="source">Illustrated replay</em></div>
+<div class="grid"><section id="results"><canvas id="sceneView" width="900" height="570" aria-label="Zone and detected people"></canvas><div class="line" id="counts"><small>Inside zone</small><output id="count"></output><span id="stats"></span></div></section><aside><h2>Frame controls</h2><label>Fixture<select id="scene" onchange="picture=null;boxes=null;refresh()"><option>Bay 04</option><option>East gate</option><option>Assembly</option></select></label>
+<label>Confidence · <span id="t"></span><input id="threshold" type="range" value="50" min="1" max="99" oninput="refresh()"></label><label>Zone left edge · <span id="b"></span><input type="range" min="10" max="85" value="45" id="left" oninput="refresh()"></label><p>Count a person when the bottom center of their box falls in the amber zone.</p><label>Custom detector JSON<input type="file" accept=".json" onchange="loadBoxes(this)"></label><details><summary>Run local YOLO</summary><input aria-label="Choose image" type="file" accept="image/jpeg,image/png" onchange="detect(this)"></details></aside></div>
+<section id="lab"><div class="line"><div><small>02 / Independent simulation</small><h2>Would you review this clip?</h2></div><div id="presets"><button onclick="preset(0)">One hit</button><button onclick="preset(1)">Sustained</button><button onclick="preset(2)">Missed frames</button></div></div>
+<p>Adjust the strongest in-zone score in each frame. Zero means no detection. This experiment is separate from the scene above.</p>
+<div id="bars"></div><div class="line"><output id="risk" aria-live="polite"></output><em id="rule"></em><button onclick="downloadClip()">Export clip JSON ↓</button></div><p id="explain"></p><small>Simulated training data · Research only</small></section><footer>Illustrated scenes use scripted detections. Uploaded images require the optional YOLO detector. Never use this demo as a safety control. &nbsp; · &nbsp; <a href="/docs">API docs</a></footer></main>
+<script>const $=id=>document.getElementById(id), val=id=>$(id).value
+const show=(id,value)=>$(id).textContent=value
+const money=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:2})
+function exportResult(){
+ if(!last)return
+ let a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)],{type:'application/json'}))
+ a.download=document.title+'.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),500)
+}
+async function call(path,body,raw=false){
+ let res=await fetch(path,{method:'POST',headers:{'Content-Type':raw?'application/octet-stream':'application/json'},body:raw?body:JSON.stringify(body)})
+ let json=await res.json()
+ if(!res.ok)throw Error(json.detail)
+ return json
+}
+let last,serial=0
+async function refresh(){
+ const ticket=++serial;last=null
+ show('error','')
+ try{
+   let result=await call('/run',payload())
+   if(ticket!==serial)return
+   render(result)
+   last=result
+   $('results').hidden=false
+ }catch(err){if(ticket===serial){last=null;$('results').hidden=true;show('error',err.message)}}
+}
+
+let picture=null,boxes=null
+const payload=()=>({scene:val('scene'),threshold:val('threshold')/100,left:val('left')/100,boxes})
+async function loadBoxes(el){
+ try{let rows=JSON.parse(await el.files[0].text())
+ if(!Array.isArray(rows)||rows.length>500||rows.some(r=>!Array.isArray(r)||r.length!==5||!r.every(Number.isFinite)))throw Error('Use an array of five-number rows.')
+ boxes=rows;picture=null;await refresh()}catch(e){show('error',e.message)}
+}
+async function detect(el){
+ try{let file=el.files[0],out=await call('/detect',file,true);picture=await createImageBitmap(file);boxes=out;await refresh()}
+ catch(e){show('error',e.message)}
+}
+function render(d){
+ let g=$('sceneView').getContext('2d'),left=payload().left*900
+ show('source',picture?'Local YOLO':boxes?'Imported detections':'Illustrated replay')
+ show('count',d.inside);show('t',val('threshold')+'%');show('b',val('left')+'%')
+ show('stats',d.rows.length+' boxes  /  '+d.rows.filter(r=>r.status==='Filtered').length+' filtered')
+ let block=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
+ block(0,0,900,570,'#26343e')
+ if(picture)g.drawImage(picture,0,0,900,570)
+ else if(!boxes){
+  for(let i=0;i<900;i+=90){block(i,0,2,570,'#33454f');block(0,i,900,2,'#33454f')}
+  for(let i=0;i<5;i++){block(26+i*174,53,150,85,'#50606b');block(32+i*174,59,138,73,'#3c4b54');block(32+i*174,122,138,10,'#83919b')}
+  block(0,480,900,4,'#a8b0a6')
+ }
+ block(left,313.5,837-left,188.1,'#ffbd5226')
+ g.strokeStyle='#ffc96a';g.lineWidth=3;g.setLineDash([12,8]);g.strokeRect(left,313.5,837-left,188.1);g.setLineDash([])
+ g.font='bold 17px monospace';g.fillStyle='#ffcb70';g.fillText('ZONE',left+5,492)
+ for(let r of d.rows){
+  let [a,b,c,e]=r.rect,x=a*900,y=b*570,w=(c-a)*900,h=(e-b)*570,m=x+w/2
+  if(!boxes){block(m-16,y+37,32,h*.46,'#94b8c9');block(m-14,y+h*.55,10,h*.45,'#93a4b1');block(m+4,y+h*.55,10,h*.45,'#93a4b1');g.fillStyle='#ffc874';g.beginPath();g.arc(m,y+20,15,0,Math.PI*2);g.fill()}
+  let col=r.status==='Inside'?'#ffc36a':r.status==='Outside'?'#67e3cd':'#9fafb8'
+  g.strokeStyle=col;g.strokeRect(x,y,w,h);g.fillStyle=col;g.fillText(r.status+' '+Math.round(r.confidence*100)+'%',Math.min(x,770),Math.max(y-10,18));block(m-4,y+h-4,8,8,col)
+ }
+}
+
+refresh()
+const [weights,bias,limit]=[[2.5930745234537365, 4.350015581607837, 1.1083473374889923, 0.430928775191897], -6.370796903035004, 0.25]
+const traces=[[0,0,0,94,0,0,0,0],[0,0,82,88,91,78,0,0],[0,82,0,84,0,76,0,0]]
+for(let i=0;i<8;i++){
+ let l=document.createElement('label')
+ l.innerHTML='F0'+(i+1)+'<input type="range" min="0" max="100" aria-label="Frame '+(i+1)+'" oninput="scoreClip()"><b></b>'
+ $('bars').append(l)
+}
+const sliders=[...document.querySelectorAll('#bars input')]
+function preset(n){sliders.forEach((s,i)=>s.value=traces[n][i]);scoreClip()}
+function scoreClip(){
+ let x=sliders.map(s=>{s.nextElementSibling.textContent=s.value+'%';return +s.value/100})
+ let hits=x.map(v=>v>=.5)
+ let vec=[Math.max(...x),x.reduce((a,b)=>a+b,0)/8,hits.filter(Boolean).length,hits.filter((h,i)=>h&&hits[i-1]).length]
+ let z=weights.reduce((sum,w,i)=>sum+w*vec[i],bias),prob=1/(1+Math.exp(-z))
+ show('risk',(prob>=limit?'Flag for review':'Below cutoff')+' · '+(100*prob).toFixed(1)+'%')
+ show('rule','Any-hit rule: '+(vec[2]?'Flag':'Below cutoff'))
+ show('explain','Model cutoff '+Math.round(100*limit)+'% · '+vec[2]+' frames at or above 50% · '+vec[3]+' adjacent hit pairs. Target: three or more consecutive occupied frames.')
+ return {left:.45,frames:x.map(v=>v?[[.51,.31,.58,.69,v]]:[])}
+}
+function downloadClip(){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(scoreClip())],{type:'application/json'}));a.download='clip.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)
+}
+preset(1)
+</script></body></html>
